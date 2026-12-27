@@ -1,4 +1,4 @@
-# 《琛宝不会斗地主》v9.0 Android 安装与打包指南
+# 《琛宝不会斗地主》v9.1 Android 安装与打包指南
 
 本工程已精简为 **纯 Android（Capacitor 6）** 原生打包项目，支持直接通过 GitHub Actions 云端一键生成可安装 APK，或在本地 Android Studio 编译。
 
