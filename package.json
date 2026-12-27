@@ -1,8 +1,8 @@
 {
   "name": "chenbao-doudizhu-android",
-  "version": "9.1.0",
+  "version": "9.3.0",
   "private": true,
-  "description": "《琛宝不会斗地主》v9.1 Android 专属原生打包工程（Capacitor 6）",
+  "description": "《琛宝不会斗地主》v9.3 Android 专属原生打包工程（Capacitor 6）",
   "scripts": {
     "add:android": "npx cap add android",
     "sync": "npx cap sync android",
