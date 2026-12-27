@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>琛宝不会斗地主 v9.3</title>
+<title>琛宝不会斗地主 v9.5</title>
 <meta name="theme-color" content="#2c1b0e" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -5730,6 +5730,160 @@
       border: 1.5px solid rgba(148, 163, 184, 0.7);
       color: #f8fafc;
     }
+
+  /* ===== v9.5 Android Foldable, One-Hand Thumb Mode & Low-Power Optimization ===== */
+  body.one-hand-left .action-row,
+  body.one-hand-left .bid-action-bar,
+  body.one-hand-left .double-up-bar {
+    justify-content: flex-start !important;
+    padding-left: max(10px, env(safe-area-inset-left, 10px));
+    padding-right: 14%;
+  }
+  body.one-hand-right .action-row,
+  body.one-hand-right .bid-action-bar,
+  body.one-hand-right .double-up-bar {
+    justify-content: flex-end !important;
+    padding-right: max(10px, env(safe-area-inset-right, 10px));
+    padding-left: 14%;
+  }
+  body.low-power .ambient-hex-grid {
+    display: none !important;
+  }
+  body.low-power .turn-active-badge,
+  body.low-power .your-turn-pill,
+  body.low-power .seat-panel.active-turn {
+    animation: none !important;
+  }
+  body.low-power .modal-card,
+  body.low-power .seat-panel,
+  body.low-power .player-dock {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  @media (min-width: 600px) and (max-width: 920px) and (min-aspect-ratio: 4/5) and (max-aspect-ratio: 5/4) {
+    .table-stage {
+      padding: 10px max(16px, env(safe-area-inset-right, 16px)) 8px max(16px, env(safe-area-inset-left, 16px));
+    }
+    .opponents-row {
+      gap: 18px;
+    }
+    .player-dock {
+      padding-bottom: max(10px, env(safe-area-inset-bottom, 10px));
+    }
+  }
+
+
+  /* ==================== v9.5 TURN SPOTLIGHT, SKILL BANNER & COMPACT NAMES ==================== */
+  .seat-name > span:first-child {
+    max-width: 72px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .turn-spotlight-bar {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 26;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34);
+    transition: background 0.22s ease, transform 0.22s ease;
+  }
+  .turn-spotlight-bar.is-me {
+    background: linear-gradient(135deg, #facc15, #f59e0b);
+    color: #451a03;
+    border: 1.5px solid #fef08a;
+    animation: turnSpotPulseV95 1.25s ease-in-out infinite;
+  }
+  .turn-spotlight-bar.is-opp {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(30, 41, 59, 0.90));
+    color: #fde68a;
+    border: 1.5px solid rgba(250, 204, 21, 0.72);
+  }
+  .turn-spotlight-bar .tsb-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+  }
+  @keyframes turnSpotPulseV95 {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.65), 0 6px 18px rgba(0,0,0,0.34); }
+    50% { box-shadow: 0 0 0 7px rgba(250, 204, 21, 0), 0 6px 20px rgba(245,158,11,0.55); }
+  }
+  .seat-panel.active-turn {
+    border: 3px solid #fde047 !important;
+    box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.34), 0 0 28px rgba(250, 204, 21, 0.55) !important;
+  }
+  .turn-badge-float {
+    font-size: 12px !important;
+    padding: 3px 11px !important;
+    top: -14px !important;
+    border: 1.5px solid #fef9c3;
+  }
+  .seat-panel.skill-casting {
+    border-color: #c084fc !important;
+    box-shadow: 0 0 0 5px rgba(192, 132, 252, 0.42), 0 0 34px rgba(168, 85, 247, 0.75) !important;
+  }
+  .aug-trigger-banner {
+    flex-direction: column;
+    gap: 3px;
+    padding: 9px 18px;
+    border-radius: 18px;
+    max-width: min(92vw, 440px);
+    white-space: normal;
+    text-align: center;
+  }
+  .aug-trigger-banner.hero-skill {
+    top: 15%;
+    padding: 12px 22px;
+    border-width: 2.5px;
+    border-color: #fde047;
+    background: linear-gradient(135deg, rgba(30, 27, 75, 0.96), rgba(88, 28, 135, 0.94) 55%, rgba(180, 83, 9, 0.94));
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 28px rgba(250, 204, 21, 0.5);
+  }
+  .aug-trigger-banner .atb-row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .aug-trigger-banner .atb-caster {
+    background: linear-gradient(135deg, #fde047, #f59e0b);
+    color: #451a03;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 900;
+  }
+  .aug-trigger-banner.hero-skill .atb-title {
+    font-size: 15.5px;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.45);
+  }
+  .aug-trigger-banner.hero-skill .atb-detail {
+    font-size: 12.5px;
+    color: #fef08a;
+  }
+  @media (max-width: 768px) {
+    .turn-spotlight-bar { top: 4px; font-size: 11.5px; padding: 3px 11px; }
+    .aug-trigger-banner.hero-skill { top: 13%; padding: 10px 16px; }
+  }
+
 </style>
 </head>
 <body class="theme-courtyard">
@@ -5743,7 +5897,7 @@
         <div class="splash-seal">琛</div>
       </div>
       <h1 class="splash-title">琛宝不会斗地主</h1>
-      <div class="splash-sub">欢乐明绿牌桌 · 多模式典藏 · v9.3</div>
+      <div class="splash-sub">欢乐明绿牌桌 · 多模式典藏 · v9.5</div>
       <div class="splash-bar-track"><div class="splash-bar-fill"></div></div>
     </div>
     <div class="splash-skip">轻触任意处跳过</div>
@@ -5762,7 +5916,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v9.3';
+  const APP_VERSION = 'v9.5';
   const STORAGE_KEY = 'dianfeng_paiju_save_v1';
 
   // ==================== AUDIO ENGINE (Web Audio API) ====================
@@ -6456,9 +6610,18 @@
     rafId: null,
     isReducedMotion() {
       try {
+        if (window.NativeAppBridge && typeof window.NativeAppBridge.isLowPower === 'function' && window.NativeAppBridge.isLowPower()) {
+          return true;
+        }
         return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       } catch (e) {
         return false;
+      }
+    },
+    pauseForBg() {
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
       }
     },
     init() {
@@ -6473,7 +6636,8 @@
     resize() {
       const vw = Math.max(320, window.innerWidth || 1280);
       const vh = Math.max(240, window.innerHeight || 720);
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const lowPwr = !!(window.NativeAppBridge && typeof window.NativeAppBridge.isLowPower === 'function' && window.NativeAppBridge.isLowPower());
+      const dpr = lowPwr ? 1 : Math.min(window.devicePixelRatio || 1, 2);
       this.viewW = vw;
       this.viewH = vh;
       this.dpr = dpr;
@@ -6847,19 +7011,24 @@
   }
 
   let augBannerTimer = null;
-  function showAugTriggerBanner(title, detail = '', kind = 'aug') {
+  function showAugTriggerBanner(title, detail = '', kind = 'aug', casterName = '', casterSeatIdx = -1) {
     const el = document.getElementById('aug-trigger-banner');
     if (!el) return;
-    el.className = `aug-trigger-banner ${kind === 'synergy' ? 'synergy' : (kind === 'event' ? 'event' : '')}`;
-    el.innerHTML = `<span>${title}</span>${detail ? `<span class="atb-detail">${detail}</span>` : ''}`;
+    const isHeroSkill = kind === 'skill' || kind === 'synergy' || !!casterName;
+    el.className = `aug-trigger-banner ${kind === 'synergy' ? 'synergy' : (kind === 'event' ? 'event' : '')} ${isHeroSkill ? 'hero-skill' : ''}`;
+    const casterHtml = casterName ? `<span class="atb-caster">⚡ ${casterName} 发动</span>` : '';
+    el.innerHTML = `<div class="atb-row">${casterHtml}<span class="atb-title">${title}</span></div>${detail ? `<div class="atb-detail">${detail}</div>` : ''}`;
     void el.offsetWidth;
     el.classList.add('show');
-    if (kind === 'synergy' && typeof VFX !== 'undefined') {
-      if (VFX.sparks) VFX.sparks('#f59e0b', 18);
-      if (VFX.floatText) VFX.floatText(title, '#fbbf24');
+    if (typeof casterSeatIdx === 'number' && casterSeatIdx >= 0 && State.seats && State.seats[casterSeatIdx]) {
+      State.seats[casterSeatIdx].skillCastTs = Date.now();
+    }
+    if ((kind === 'synergy' || kind === 'skill') && typeof VFX !== 'undefined') {
+      if (VFX.sparks) VFX.sparks(kind === 'synergy' ? '#f59e0b' : '#38bdf8', 20);
+      if (VFX.floatText) VFX.floatText(casterName ? `${casterName} · ${title}` : title, '#fbbf24');
     }
     if (augBannerTimer) clearTimeout(augBannerTimer);
-    augBannerTimer = setTimeout(() => el.classList.remove('show'), 1550);
+    augBannerTimer = setTimeout(() => el.classList.remove('show'), isHeroSkill ? 2600 : 1950);
   }
 
   function shakeTable() {
@@ -8693,8 +8862,9 @@
       });
       return this._peerJsPromise;
     },
-    connect(roomCode, roleOverride) {
+    connect(roomCode, roleOverride, isRetry = false) {
       if (roleOverride) State.dualTabRole = roleOverride;
+      if (!isRetry) this._hostIdRetries = 0;
       this.disconnect(true);
       const seq = ++this._connectSeq;
       this.room = this.normalizeCode(roomCode || State.dualTabRoom);
@@ -8770,7 +8940,7 @@
           if (seq !== this._connectSeq || !this.peer || this.peer.destroyed) return;
           if (this._connTimer) { clearTimeout(this._connTimer); this._connTimer = null; }
           this.status = 'connecting';
-          const conn = peer.connect(peerRoomId, { reliable: true, serialization: 'json', metadata: { clientId: this.getClientId() } });
+          const conn = peer.connect(peerRoomId, { reliable: true, serialization: 'json', metadata: { clientId: this.getClientId(), prevSeatIdx: State.localSeatIdx || 1 } });
           this._bindGuestConn(conn, seq);
           this._connTimer = setTimeout(() => {
             if (seq !== this._connectSeq || State.dualTabPeerConnected) return;
@@ -8792,6 +8962,7 @@
         peer.on('open', () => {
           if (seq !== this._connectSeq) return;
           if (isHost) {
+            this._hostIdRetries = 0;
             if (!State.dualTabPeerConnected) {
               this.status = 'waiting';
               showToast(`🏠 房间 ${this.room} 已创建（${State.mode === 'classic3' ? '三人斗地主' : '双人强化'}），发给好友即可直连`);
@@ -8809,7 +8980,8 @@
             const incomingCid = conn.metadata && conn.metadata.clientId ? String(conn.metadata.clientId) : '';
             let assignedSeat = -1;
             let isReclaim = false;
-            // 1) Reclaim seat if same clientId reconnects
+            const incomingPrevSeat = conn.metadata && Number(conn.metadata.prevSeatIdx);
+            // 1) Reclaim seat if same clientId reconnects (unconditionally evict stale conn)
             if (incomingCid) {
               for (let s = 1; s <= maxG; s++) {
                 if (this.seatClients.get(s) === incomingCid) {
@@ -8818,20 +8990,35 @@
                   const stale = this.conns.get(s);
                   if (stale && stale !== conn) {
                     try { stale.close(); } catch (e) {}
+                    this.conns.delete(s);
                   }
                   break;
                 }
               }
             }
-            // 2) Otherwise find free, closed, or >9s silent zombie seat
+            // 2) Reclaim disconnected or AI-taken-over preferred seat
+            if (assignedSeat === -1 && incomingPrevSeat >= 1 && incomingPrevSeat <= maxG) {
+              const prevConn = this.conns.get(incomingPrevSeat);
+              const prevIce = prevConn && prevConn.peerConnection ? prevConn.peerConnection.iceConnectionState : '';
+              const prevSeatObj = State.seats[incomingPrevSeat];
+              const isTakenOver = prevSeatObj && !prevSeatObj.isHuman && (prevSeatObj.name.includes('托管'));
+              if (!prevConn || !prevConn.open || this.disconnectedSeats.has(incomingPrevSeat) || isTakenOver || prevIce === 'disconnected' || prevIce === 'failed' || prevIce === 'closed') {
+                if (prevConn && prevConn !== conn) { try { prevConn.close(); } catch (e) {} this.conns.delete(incomingPrevSeat); }
+                assignedSeat = incomingPrevSeat;
+                isReclaim = true;
+              }
+            }
+            // 3) Otherwise find free, closed, ICE-dead, or >5.5s silent zombie seat
             if (assignedSeat === -1) {
               const now = Date.now();
               for (let s = 1; s <= maxG; s++) {
                 const existing = this.conns.get(s);
                 const lastTs = this.seatLastSeen.get(s) || 0;
-                const isZombie = existing && lastTs > 0 && (now - lastTs > 9000);
+                const iceSt = existing && existing.peerConnection ? existing.peerConnection.iceConnectionState : '';
+                const isIceDead = iceSt === 'disconnected' || iceSt === 'failed' || iceSt === 'closed';
+                const isZombie = existing && ((lastTs > 0 && (now - lastTs > 5500)) || isIceDead || this.disconnectedSeats.has(s));
                 if (!existing || !existing.open || isZombie) {
-                  if (isZombie) {
+                  if (existing && existing !== conn) {
                     try { existing.close(); } catch (e) {}
                     this.conns.delete(s);
                   }
@@ -8854,7 +9041,7 @@
               const st = State.seats[assignedSeat];
               if (!st.isHuman && (st.name.includes('(托管)') || st.name.includes('AI托管'))) {
                 st.isHuman = true;
-                st.name = st.name.replace(/\s*\((?:AI)?托管\)/g, '').trim() || `好友 · 玩家 ${assignedSeat + 1}`;
+                st.name = st.name.replace(/(?:\s*\((?:AI)?托管\)|·托管)/g, '').trim() || `友${assignedSeat + 1}`;
                 showToast(`🔄 ${st.name} 已重连并接回座位控制权！`);
               }
             }
@@ -8866,12 +9053,39 @@
           if (seq !== this._connectSeq) return;
           if (State.dualTabPeerConnected) return;
           const t = err?.type || '';
-          if (t === 'unavailable-id') {
-            this.errorMsg = `房号 ${this.room} 已被占用，请点 🎲 换个房号`;
-          } else if (t === 'peer-unavailable') {
-            this.errorMsg = `未找到房号 ${this.room}，请确认房主已创建房间`;
+          if (t === 'unavailable-id' && isHost) {
+            // Host reconnecting while PeerJS signaling server still holds old ID -> retry with backoff
+            this._hostIdRetries = (this._hostIdRetries || 0) + 1;
+            if (this._hostIdRetries <= 4) {
+              const waitMs = 2000 + this._hostIdRetries * 1200;
+              this.status = 'connecting';
+              this.errorMsg = `正在恢复房号 ${this.room}（${this._hostIdRetries}/4）...`;
+              showToast(`🔄 ${this.errorMsg}`);
+              render();
+              if (this._autoReconnectTimer) clearTimeout(this._autoReconnectTimer);
+              this._autoReconnectTimer = setTimeout(() => {
+                this._autoReconnectTimer = null;
+                if (State.subMode === 'dualtab' && State.dualTabRole === 'host' && this.room) {
+                  this.connect(this.room, 'host', true);
+                }
+              }, waitMs);
+              return;
+            }
+            this.errorMsg = `房号 ${this.room} 仍被占用，请点 🎲 换个房号或稍后重试`;
+          } else if (t === 'peer-unavailable' && !isHost) {
+            this.status = 'error';
+            this.errorMsg = `暂未连上房号 ${this.room}，正在自动重试...`;
+            render();
+            this.scheduleAutoReconnect();
+            return;
+          } else if (!isHost && (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed' || t === 'disconnected')) {
+            this.status = 'error';
+            this.errorMsg = '网络波动，正在自动重连...';
+            render();
+            this.scheduleAutoReconnect();
+            return;
           } else {
-            this.errorMsg = '网络信令暂不可用（同浏览器双标签仍可直接互通）';
+            this.errorMsg = '网络信令暂不可用，请点击立即重连';
           }
           this.status = 'error';
           showToast('⚠️ ' + this.errorMsg);
@@ -9001,8 +9215,9 @@
         if (seq !== this._connectSeq) return;
         if (!State.dualTabPeerConnected) {
           this.status = 'error';
-          this.errorMsg = 'P2P 直连受网络限制，请重试或切换网络';
+          this.errorMsg = 'P2P 连接波动，正在自动重连...';
           render();
+          this.scheduleAutoReconnect();
         }
       });
     },
@@ -9018,7 +9233,7 @@
     scheduleAutoReconnect() {
       if (State.subMode !== 'dualtab' || State.dualTabRole !== 'guest' || !this.room) return;
       if (this._autoReconnectTimer) return;
-      if (this._autoReconnectAttempts >= 5) {
+      if (this._autoReconnectAttempts >= 6) {
         this.errorMsg = '自动重连失败，请点击「立即重连」或返回大厅';
         showToast('⚠️ 自动重连已达上限，可手动点击立即重连');
         render();
@@ -9027,8 +9242,8 @@
       this._autoReconnectAttempts++;
       const attempt = this._autoReconnectAttempts;
       const waitMs = 1500 + (attempt - 1) * 1000;
-      this.errorMsg = `连接中断，正在自动重连（${attempt}/5）...`;
-      showToast(`🔄 连接中断，正在自动重连（第 ${attempt}/5 次）...`);
+      this.errorMsg = `连接中断，正在自动重连（${attempt}/6）...`;
+      showToast(`🔄 连接中断，正在自动重连（第 ${attempt}/6 次）...`);
       render();
       this._autoReconnectTimer = setTimeout(() => {
         this._autoReconnectTimer = null;
@@ -9047,7 +9262,7 @@
         if (State.dualTabRole === 'host') {
           this.conns.forEach((c, seatIdx) => {
             const lastSeen = this.seatLastSeen.get(seatIdx) || 0;
-            if (lastSeen > 0 && now - lastSeen > 9000) {
+            if (lastSeen > 0 && now - lastSeen > 5500) {
               try { c.close(); } catch (e) {}
               this.conns.delete(seatIdx);
               if (State.screen === 'battle' && State.seats[seatIdx]?.isHuman) {
@@ -9069,7 +9284,7 @@
             }
           });
         } else {
-          if (this.hostLastSeen > 0 && now - this.hostLastSeen > 9000 && State.dualTabPeerConnected) {
+          if (this.hostLastSeen > 0 && now - this.hostLastSeen > 6000 && State.dualTabPeerConnected) {
             State.dualTabPeerConnected = false;
             this.hostDisconnected = true;
             try { if (this.conn) this.conn.close(); } catch (e) {}
@@ -9084,7 +9299,7 @@
             }
           }
         }
-      }, 3000);
+      }, 2500);
     },
     _stopHeartbeat() {
       if (this.hbTimer) { clearInterval(this.hbTimer); this.hbTimer = null; }
@@ -9305,6 +9520,12 @@
           this.send({ type: 'request_state', ts: Date.now() });
         }
         render();
+        return;
+      }
+      if (data.type === 'skill_banner') {
+        showAugTriggerBanner(data.title || '⚡ 技能发动', data.detail || '', data.kind || 'aug', data.casterName || '', data.seatIdx);
+        AudioFX.augment();
+        VFX.augBurst(data.kind === 'synergy' ? '#a855f7' : '#f59e0b');
         return;
       }
       if (data.type === 'toast') {
@@ -9778,7 +9999,7 @@
       if (State.subMode === 'hotseat') {
         State.seats = [createSeat('玩家 1', true), createSeat('玩家 2', true)];
       } else if (State.subMode === 'dualtab') {
-        State.seats = [createSeat('房主 · 玩家 1', true), createSeat('挑战者 · 玩家 2', true)];
+        State.seats = [createSeat('房主', true), createSeat('友2', true)];
       } else {
         const p = getPersona();
         State.seats = [createSeat('你', true), createSeat(p.name, false, p)];
@@ -9793,9 +10014,9 @@
         const hasG1 = DualTabNet.hasGuestSeat(1);
         const hasG2 = DualTabNet.hasGuestSeat(2);
         State.seats = [
-          createSeat('房主 · 玩家 1', true),
-          hasG1 ? createSeat('好友 · 玩家 2', true) : createSeat(p1.name + '(补位)', false, p1),
-          hasG2 ? createSeat('好友 · 玩家 3', true) : createSeat(p2.name + '(补位)', false, p2)
+          createSeat('房主', true),
+          hasG1 ? createSeat('友2', true) : createSeat(p1.name, false, p1),
+          hasG2 ? createSeat('友3', true) : createSeat(p2.name, false, p2)
         ];
       } else {
         State.seats = [
@@ -9865,7 +10086,7 @@
     State.autoPlay = false;
 
     const pObj = AI_PERSONAS.find(p => p.id === State.personaId) || AI_PERSONAS[3];
-    State.seats = [createSeat('你', true), createSeat(`${pObj.name} (${pObj.tag})`, false, pObj)];
+    State.seats = [createSeat('你', true), createSeat(pObj.name, false, pObj)];
     State.chipTimeline = [State.seats[0].chips];
     State.playedHistory = [];
     State.lastPlay = null;
@@ -9924,7 +10145,7 @@
     const aiPersona = AI_PERSONAS[pIdx];
     State.seats = [
       createSeat('你', true, null),
-      createSeat(aiPersona.name + ' (日挑)', false, aiPersona)
+      createSeat(aiPersona.name, false, aiPersona)
     ];
     State.seats[0].chips = 100;
     State.seats[1].chips = 100;
@@ -10020,7 +10241,7 @@
     const makeCards = (arr) => arr.map(x => ({ id: cid++, rank: x.r, suit: x.s, isRed: x.s === '♥' || x.s === '♦' }));
     const pPersona = getPersona();
     const s0 = createSeat('你', true);
-    const s1 = createSeat(`残局守关 · ${pPersona.name}`, false, pPersona);
+    const s1 = createSeat(pPersona.name, false, pPersona);
     s0.hand = CardEngine.sortHand(makeCards(pz.playerHand), State.sortMode);
     s1.hand = CardEngine.sortHand(makeCards(pz.aiHand), 'rank');
     s0.augment = AUGMENTS.find(a => a.id === pz.playerAugId) || AUGMENTS[0];
@@ -10197,8 +10418,8 @@
     const seat = State.seats[State.bidTurnIdx];
     if (!seat || seat.isHuman) return;
     clearAITimer();
-    const rawBidDelay = 900 + Math.floor(Math.random() * 401);
-    const delay = Math.max(300, Math.round(rawBidDelay / (State.gameSpeed || 1)));
+    const rawBidDelay = 1400 + Math.floor(Math.random() * 701);
+    const delay = Math.max(550, Math.round(rawBidDelay / (State.gameSpeed || 1)));
     State.aiTimer = setTimeout(() => {
       if (State.phase !== 'bid') return;
       const curIdx = State.bidTurnIdx;
@@ -10954,7 +11175,7 @@
       spawnChipFloat(`🫘 +${fmtDdzBeans(finalAmt)} · ${reason}`);
       if (isAugPassive || reason.startsWith('联动')) {
         const isSyn = reason.startsWith('联动');
-        showAugTriggerBanner(isSyn ? `🌟 ${reason}` : `💎 强化触发 · ${reason}`, `+${finalAmt} 欢乐豆`, isSyn ? 'synergy' : 'aug');
+        showAugTriggerBanner(isSyn ? `🌟 ${reason}` : `💎 ${reason}`, `+${finalAmt} 欢乐豆`, isSyn ? 'synergy' : 'aug', seat.name, State.seats ? State.seats.indexOf(seat) : -1);
         VFX.augBurst(isSyn ? '#a855f7' : '#f3c85c');
       } else if (reason === '王座领地' || reason === '轻装突袭' || reason === '狂飙连招' || reason === '炸弹盛宴' || reason === '双喜临门' || reason === '铁壁悬赏' || reason === '三军齐发' || reason === '风起云涌') {
         showAugTriggerBanner(`⚡ 全场事件 · ${reason}`, `+${finalAmt} 欢乐豆`, 'event');
@@ -11499,34 +11720,47 @@
     if (seat.isHuman && !isHumanAuto) return;
 
     let baseDelay = isHumanAuto
-      ? (650 + Math.floor(Math.random() * 301))
-      : (1100 + Math.floor(Math.random() * 601));
+      ? (950 + Math.floor(Math.random() * 451))
+      : (1750 + Math.floor(Math.random() * 751)); // Normal play: 1.75-2.5s
     if (!isHumanAuto) {
       try {
         const previewPrev = (State.lastPlay && State.lastPlay.seatIdx !== State.turnIdx) ? State.lastPlay.pat : null;
         const oppMinPre = Math.min(...State.seats.filter((_, i) => i !== State.turnIdx).map(s => s.hand.length));
         const previewChoice = AIEngine.choosePlay(seat, previewPrev, currentCtx(seat), State.difficulty, seat.persona || AI_PERSONAS[3], oppMinPre, State.turnIdx);
         if (!previewChoice) {
-          baseDelay = 850 + Math.floor(Math.random() * 351); // Pass: 0.85-1.2s
-        } else if (['bomb', 'rocket', 'straight', 'pair_straight', 'plane', 'plane_single', 'plane_pair'].includes(previewChoice.pat?.type)) {
-          baseDelay = 1400 + Math.floor(Math.random() * 501); // Big combo / bomb: 1.4-1.9s
+          baseDelay = 1250 + Math.floor(Math.random() * 551); // Pass: 1.25-1.8s
+        } else if (['bomb', 'rocket', 'straight', 'pair_straight', 'double_straight', 'plane', 'plane_single', 'plane_pair'].includes(previewChoice.pat?.type)) {
+          baseDelay = 2200 + Math.floor(Math.random() * 851); // Big combo / bomb: 2.2-3.05s
         }
       } catch (e) {}
     }
-    const delayMs = Math.max(320, Math.round(baseDelay / (State.gameSpeed || 1)));
+    const delayMs = Math.max(600, Math.round(baseDelay / (State.gameSpeed || 1)));
     State.aiTimer = setTimeout(() => {
-      let prevPat = (State.lastPlay && State.lastPlay.seatIdx !== State.turnIdx) ? State.lastPlay.pat : null;
-      const oppMin = Math.min(...State.seats.filter((_, i) => i !== State.turnIdx).map(s => s.hand.length));
-      const usedSkill = AIEngine.tryUseActiveSkill(seat, State.turnIdx, prevPat, currentCtx(seat), State.difficulty, oppMin);
+      if (State.phase !== 'playing') return;
+      const activeIdx = State.turnIdx;
+      const activeSeat = State.seats[activeIdx];
+      if (!activeSeat) return;
+      let prevPat = (State.lastPlay && State.lastPlay.seatIdx !== activeIdx) ? State.lastPlay.pat : null;
+      const oppMin = Math.min(...State.seats.filter((_, i) => i !== activeIdx).map(s => s.hand.length));
+      const usedSkill = AIEngine.tryUseActiveSkill(activeSeat, activeIdx, prevPat, currentCtx(activeSeat), State.difficulty, oppMin);
+      const finishAIMove = () => {
+        if (State.phase !== 'playing' || State.turnIdx !== activeIdx) return;
+        const freshPrev = (State.lastPlay && State.lastPlay.seatIdx !== activeIdx) ? State.lastPlay.pat : null;
+        const freshOppMin = Math.min(...State.seats.filter((_, i) => i !== activeIdx).map(s => s.hand.length));
+        const effDiff = isHumanAuto ? 'hard' : State.difficulty;
+        const choice = AIEngine.choosePlay(activeSeat, freshPrev, currentCtx(activeSeat), effDiff, activeSeat.persona || AI_PERSONAS[3], freshOppMin, activeIdx);
+        if (choice) {
+          executePlay(activeIdx, choice.cards, choice.pat);
+        } else {
+          executePass(activeIdx);
+        }
+      };
       if (usedSkill) {
-        prevPat = (State.lastPlay && State.lastPlay.seatIdx !== State.turnIdx) ? State.lastPlay.pat : null;
-      }
-      const effDiff = isHumanAuto ? 'hard' : State.difficulty;
-      const choice = AIEngine.choosePlay(seat, prevPat, currentCtx(seat), effDiff, seat.persona || AI_PERSONAS[3], oppMin, State.turnIdx);
-      if (choice) {
-        executePlay(State.turnIdx, choice.cards, choice.pat);
+        render();
+        const postSkillWait = Math.max(700, Math.round(1450 / (State.gameSpeed || 1)));
+        State.aiTimer = setTimeout(finishAIMove, postSkillWait);
       } else {
-        executePass(State.turnIdx);
+        finishAIMove();
       }
     }, delayMs);
   }
@@ -11536,7 +11770,16 @@
     seat.augUsesLeft = Math.max(0, (seat.augUsesLeft || 1) - 1);
     seat.augUsed = seat.augUsesLeft <= 0;
     seat.augFlashTs = Date.now();
+    seat.skillCastTs = Date.now();
     seat.taskStats.augTriggered = true;
+    const castIdx = State.seats ? State.seats.indexOf(seat) : -1;
+    const augTitle = seat.augment ? `【${seat.augment.name}】` : '主动强化';
+    const augDesc = seat.augment ? (seat.augment.desc || '').replace(/^主动\([^)]*\)：?/, '').slice(0, 28) : '';
+    const isSynCast = !!(seat.synergy && (seat.synergy.id === 'gale_breaker' || seat.synergy.id === 'iron_fortress' || seat.synergy.id === 'tycoon_harvest'));
+    showAugTriggerBanner(augTitle, augDesc, isSynCast ? 'synergy' : 'skill', seat.name, castIdx);
+    if (State.subMode === 'dualtab' && State.dualTabRole === 'host') {
+      DualTabNet.send({ type: 'skill_banner', title: augTitle, detail: augDesc, kind: isSynCast ? 'synergy' : 'skill', casterName: seat.name, seatIdx: castIdx });
+    }
     // v6.4 Global Event: bounty_mirror (金库共振)
     if (State.event?.id === 'bounty_mirror' && (seat.taskStats.bountyMirrorPaid || 0) < 2) {
       seat.taskStats.bountyMirrorPaid = (seat.taskStats.bountyMirrorPaid || 0) + 1;
@@ -12872,9 +13115,11 @@
     const safeVw = Math.max(300, Number(vw) || 800);
     const safeVh = Math.max(280, Number(vh) || 720);
     const isLandscapePhone = safeVh <= 560 && safeVw > safeVh;
+    const aspect = safeVw / safeVh;
+    const isFoldSquare = !isLandscapePhone && safeVw >= 600 && safeVw <= 920 && aspect >= 0.78 && aspect <= 1.28;
     const isPhone = safeVw <= 560 && !isLandscapePhone;
     const isUltraNarrow = safeVw <= 355 && !isLandscapePhone;
-    const isSplit = safeVw <= 760 && !isLandscapePhone;
+    const isSplit = safeVw <= 760 && !isLandscapePhone && !isFoldSquare;
     const useTwoRows = isPhone && handLen >= 13 && safeVh >= 540;
     let cardW;
     if (isLandscapePhone) {
@@ -12883,6 +13128,8 @@
       else if (safeVh <= 415) cardW = 68;
       else if (safeVh <= 460) cardW = 72;
       else cardW = 76;
+    } else if (isFoldSquare) {
+      cardW = handLen >= 18 ? 72 : 78;
     } else if (useTwoRows) {
       cardW = isUltraNarrow ? 54 : (safeVw <= 390 ? 58 : 62);
     } else if (isUltraNarrow) {
@@ -12891,14 +13138,14 @@
       cardW = isPhone ? 64 : (isSplit ? 74 : 86);
     }
     const cardH = Math.round(cardW * 1.42);
-    const baseSidePad = isLandscapePhone ? 40 : (isUltraNarrow ? 12 : (isPhone ? 16 : (isSplit ? 28 : 64)));
+    const baseSidePad = isLandscapePhone ? 40 : (isFoldSquare ? 32 : (isUltraNarrow ? 12 : (isPhone ? 16 : (isSplit ? 28 : 64))));
     const sidePad = baseSidePad + Math.max(0, Number(safeInsetX) || 0);
     const maxW = Math.min(Math.max(250, safeVw - sidePad), 1140);
-    const fanMaxDeg = (!useTwoRows && !isPhone && !isLandscapePhone && handLen >= 5) ? Math.min(3.8, 0.28 * handLen) : 0;
+    const fanMaxDeg = (!useTwoRows && !isPhone && !isLandscapePhone && handLen >= 5) ? Math.min(isFoldSquare ? 2.4 : 3.8, (isFoldSquare ? 0.18 : 0.28) * handLen) : 0;
     if (handLen <= 1) return { cardW, cardH, step: cardW, overlap: 0, rows: 1, rowSplit: handLen, fanMaxDeg: 0 };
     const rowSplit = useTwoRows ? Math.ceil(handLen / 2) : handLen;
     const rowMaxLen = useTwoRows ? Math.max(rowSplit, handLen - rowSplit) : handLen;
-    const maxStep = isLandscapePhone ? Math.round(cardW * 0.62) : (isPhone ? (useTwoRows ? 34 : 36) : (isSplit ? 44 : 52));
+    const maxStep = isLandscapePhone ? Math.round(cardW * 0.62) : (isFoldSquare ? 48 : (isPhone ? (useTwoRows ? 34 : 36) : (isSplit ? 44 : 52)));
     const fitStep = rowMaxLen > 1 ? Math.floor((maxW - cardW) / (rowMaxLen - 1)) : cardW;
     const step = Math.max(isUltraNarrow ? 15 : 16, Math.min(maxStep, fitStep));
     return { cardW, cardH, step, overlap: step - cardW, rows: useTwoRows ? 2 : 1, rowSplit, fanMaxDeg };
@@ -13165,14 +13412,30 @@
 
 
 
+          ${(State.phase === 'playing' || State.phase === 'bid') ? (() => {
+            const curActIdx = State.phase === 'bid' ? State.bidTurnIdx : State.turnIdx;
+            const curActSeat = State.seats[curActIdx];
+            const isLocalAct = curActIdx === activeHumanIdx;
+            const actionLabel = State.phase === 'bid'
+              ? (State.bidStage === 'rob' ? '抢地主' : '叫地主')
+              : '出牌';
+            return curActSeat ? `
+              <div class="turn-spotlight-bar ${isLocalAct ? 'is-me' : 'is-opp'}" aria-live="polite">
+                <span class="tsb-dot"></span>
+                <span>${isLocalAct ? `⚡ 轮到你${actionLabel}！` : `👉 轮到 ${curActSeat.name} ${actionLabel}中…`}</span>
+              </div>
+            ` : '';
+          })() : ''}
+
           <!-- Opponents Row (Centered for 2P, Wing-aligned for 3P) -->
           <div class="opponents-row ${oppSeats.length >= 2 ? 'three-player' : ''}">
             ${oppSeats.map(({ s, idx }) => {
               const isSeatActive = (State.phase === 'playing' && State.turnIdx === idx) || (State.phase === 'bid' && State.bidTurnIdx === idx);
               const isDimWait = (State.phase === 'playing' || State.phase === 'bid') && !isSeatActive;
-              const badgeTxt = State.phase === 'bid' ? '💭 叫分中…' : (!s.isHuman ? '💭 思考中…' : '⏳ 出牌中');
+              const isCastingSkill = !!(s.skillCastTs && (Date.now() - s.skillCastTs < 2600));
+              const badgeTxt = State.phase === 'bid' ? '👉 叫分中…' : (!s.isHuman ? '👉 思考中…' : '👉 出牌中');
               return `
-              <div class="seat-panel ${isSeatActive ? 'active-turn' : ''} ${isDimWait ? 'dim-wait' : ''} ${State.phase === 'playing' && s.hand.length > 0 && s.hand.length <= 2 ? 'danger-low' : ''} ${(State.phase === 'playing' || State.phase === 'double_up') && s.chips > 0 && currentStake >= s.chips ? 'bankrupt-risk' : ''}">
+              <div class="seat-panel ${isSeatActive ? 'active-turn' : ''} ${isDimWait ? 'dim-wait' : ''} ${isCastingSkill ? 'skill-casting' : ''} ${State.phase === 'playing' && s.hand.length > 0 && s.hand.length <= 2 ? 'danger-low' : ''} ${(State.phase === 'playing' || State.phase === 'double_up') && s.chips > 0 && currentStake >= s.chips ? 'bankrupt-risk' : ''}">
                 ${isSeatActive ? `<div class="turn-badge-float">${badgeTxt}</div>` : ''}
                 <div class="seat-top">
                   <img class="seat-avatar" src="assets/table/opp-${(idx % 2) + 1}.jpg" alt="" />
@@ -14154,8 +14417,8 @@
       State.screen = 'zjh';
       State.showSettingsMenu = false;
       this.round = 0;
-      const p1 = AI_PERSONAS[0] || { name: '烈焰阿杰' };
-      const p2 = AI_PERSONAS[1] || { name: '冷面墨尘' };
+      const p1 = AI_PERSONAS[0] || { name: '阿彪' };
+      const p2 = AI_PERSONAS[1] || { name: '老周' };
       this.seats = [
         { name: '你', isHuman: true, chips: 1000, cards: [], seen: false, folded: false, bet: 0, lastAction: '' },
         { name: p1.name, isHuman: false, chips: 1000, cards: [], seen: false, folded: false, bet: 0, lastAction: '' },
@@ -14347,7 +14610,7 @@
       this.stopTimers();
       if (this.phase !== 'playing') return;
       if (!this.seats[this.turnIdx].isHuman) {
-        this.timer = setTimeout(() => this.runAI(this.turnIdx), 1100 + Math.floor(Math.random() * 701));
+        this.timer = setTimeout(() => this.runAI(this.turnIdx), 1650 + Math.floor(Math.random() * 851));
       }
     },
 
@@ -14833,7 +15096,7 @@
       this.stopTimers();
       if (this.phase === 'showdown' || this.phase === 'idle') return;
       if (!this.seats[this.turnIdx].isHuman) {
-        this.timer = setTimeout(() => this.runAI(this.turnIdx), 1100 + Math.floor(Math.random() * 701));
+        this.timer = setTimeout(() => this.runAI(this.turnIdx), 1650 + Math.floor(Math.random() * 851));
       }
     },
 
@@ -15050,6 +15313,8 @@
                     <button class="btn btn-ghost btn-sm" id="btn-voice"><span>🗣️ 牌型语音</span><strong>${AudioFX.voiceEnabled ? '开启' : '关闭'}</strong></button>
                     <button class="btn btn-ghost btn-sm" id="btn-voice-pack"><span>🎙️ 语音声线</span><strong>${AudioFX.voiceModeLabel()}</strong></button>
                     <button class="btn btn-ghost btn-sm" id="btn-haptics"><span>📳 触觉震动</span><strong>${(!window.NativeAppBridge || window.NativeAppBridge.isHapticsEnabled()) ? '开启' : '关闭'}</strong></button>
+                    <button class="btn btn-ghost btn-sm" id="btn-one-hand"><span>✋ 单手握持</span><strong>${(window.NativeAppBridge && typeof window.NativeAppBridge.getOneHandLabel === 'function') ? window.NativeAppBridge.getOneHandLabel() : '居中标准'}</strong></button>
+                    <button class="btn btn-ghost btn-sm" id="btn-low-power"><span>🔋 省电护航</span><strong>${(window.NativeAppBridge && typeof window.NativeAppBridge.isLowPower === 'function' && window.NativeAppBridge.isLowPower()) ? '开启' : '关闭'}</strong></button>
                     <button class="btn btn-ghost btn-sm" id="btn-fullscreen"><span>🖥️ 沉浸全屏</span><strong>${State.immersiveMode ? '退出' : '开启'}</strong></button>
                   </div>
                 </div>
@@ -15222,6 +15487,24 @@
         const m = Number(btn.getAttribute('data-double-mult')) || 1;
         chooseDoubleUp(m);
       });
+    });
+
+    byId('btn-one-hand')?.addEventListener('click', () => {
+      if (window.NativeAppBridge && typeof window.NativeAppBridge.cycleOneHandMode === 'function') {
+        const lbl = window.NativeAppBridge.cycleOneHandMode();
+        showToast(`✋ 操作区已切换为「${lbl}」`);
+        render();
+      }
+    });
+
+    byId('btn-low-power')?.addEventListener('click', () => {
+      if (window.NativeAppBridge && typeof window.NativeAppBridge.setLowPower === 'function') {
+        const next = !window.NativeAppBridge.isLowPower();
+        window.NativeAppBridge.setLowPower(next);
+        if (typeof VFX !== 'undefined' && typeof VFX.resize === 'function') VFX.resize();
+        showToast(next ? '🔋 省电护航已开启（1x 节能渲染）' : '⚡ 省电护航已关闭（全特效模式）');
+        render();
+      }
     });
 
     byId('btn-theme')?.addEventListener('click', () => {
@@ -15505,8 +15788,10 @@
     byId('btn-dt-resync')?.addEventListener('click', () => DualTabNet.requestSync());
     byId('btn-dt-leave-lobby')?.addEventListener('click', leaveOnlineRoomToLobby);
     byId('btn-dt-reconnect')?.addEventListener('click', () => {
-      showToast(`🔄 正在尝试重连房号 ${State.dualTabRoom}...`);
-      DualTabNet.connect(State.dualTabRoom, State.dualTabRole);
+      DualTabNet._autoReconnectAttempts = 0;
+      DualTabNet._hostIdRetries = 0;
+      showToast(`🔄 正在强制重连房号 ${State.dualTabRoom}...`);
+      DualTabNet.connect(State.dualTabRoom, State.dualTabRole, false);
     });
     document.querySelectorAll('[data-ai-takeover]').forEach(el => {
       el.addEventListener('click', () => takeoverDisconnectedSeat(Number(el.dataset.aiTakeover)));
@@ -15845,8 +16130,10 @@
         });
       };
 
+      let swipeAnchorY = null;
       const resolveSwipeCardIdx = (clientX, clientY) => {
-        const hit = document.elementFromPoint(clientX, clientY);
+        const effY = (isTwoRowHand && swipeAnchorY !== null && Math.abs(clientY - swipeAnchorY) < 42) ? swipeAnchorY : clientY;
+        const hit = document.elementFromPoint(clientX, effY);
         const cardEl = hit ? hit.closest('.card-el') : null;
         if (cardEl && handArea.contains(cardEl)) {
           const hitIdx = cardEls.indexOf(cardEl);
@@ -15859,10 +16146,10 @@
         if (isTwoRowHand && cachedRects.length > 1) {
           let minRowDy = Infinity;
           cachedRects.forEach(rc => {
-            const dy = Math.abs(rc.cy - clientY);
+            const dy = Math.abs(rc.cy - effY);
             if (dy < minRowDy) minRowDy = dy;
           });
-          const rowFiltered = candIdxs.filter(i => Math.abs(cachedRects[i].cy - clientY) <= minRowDy + 24);
+          const rowFiltered = candIdxs.filter(i => Math.abs(cachedRects[i].cy - effY) <= minRowDy + 24);
           if (rowFiltered.length) candIdxs = rowFiltered;
         }
         for (let k = candIdxs.length - 1; k >= 0; k--) {
@@ -15943,6 +16230,7 @@
           swipeLastIdx = -1;
           swipeBaseSel = new Set(State.selectedIds);
           swipeModeAdd = !State.selectedIds.has(cid);
+          swipeAnchorY = e.clientY;
           applySwipeRange(idx, false);
           AudioFX.select();
         });
@@ -16019,6 +16307,36 @@
   document.addEventListener('pointerdown', unlockCustomBGM, { passive: true });
   document.addEventListener('keydown', unlockCustomBGM, { passive: true });
 
+  window.__onAppLifecycle = (isActive) => {
+    if (!isActive) {
+      AudioFX.stopHeartbeat();
+      AudioFX.pauseBGMForBg();
+      if (typeof VFX !== 'undefined' && typeof VFX.pauseForBg === 'function') VFX.pauseForBg();
+    } else {
+      AudioFX.resumeBGMFromBg();
+      if (typeof VFX !== 'undefined' && typeof VFX.resize === 'function') VFX.resize();
+      if (State.subMode === 'dualtab' && DualTabNet.room) {
+        if (State.dualTabRole === 'guest' && (!State.dualTabPeerConnected || !DualTabNet.conn || !DualTabNet.conn.open)) {
+          DualTabNet._autoReconnectAttempts = 0;
+          DualTabNet.connect(DualTabNet.room, 'guest', false);
+        } else if (State.dualTabRole === 'host' && DualTabNet.peer) {
+          if (DualTabNet.peer.destroyed) {
+            DualTabNet._hostIdRetries = 0;
+            DualTabNet.connect(DualTabNet.room, 'host', false);
+          } else if (DualTabNet.peer.disconnected) {
+            try { DualTabNet.peer.reconnect(); } catch (e) {}
+          }
+        }
+      }
+    }
+  };
+  window.addEventListener('online', () => {
+    if (State.subMode === 'dualtab' && DualTabNet.room && !State.dualTabPeerConnected) {
+      DualTabNet._autoReconnectAttempts = 0;
+      DualTabNet._hostIdRetries = 0;
+      DualTabNet.connect(DualTabNet.room, State.dualTabRole, false);
+    }
+  });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       AudioFX.stopHeartbeat();
@@ -16203,6 +16521,33 @@
     } catch (_) {}
   }
 
+  async function releaseWakeLock() {
+    try {
+      if (wakeLock) {
+        await wakeLock.release();
+        wakeLock = null;
+      }
+    } catch (_) { wakeLock = null; }
+  }
+
+  const LOW_POWER_KEY = 'cb_low_power';
+  const ONE_HAND_KEY = 'cb_one_hand_mode';
+  let lowPowerEnabled = false;
+  let oneHandMode = 'center';
+  try {
+    if (localStorage.getItem(LOW_POWER_KEY) === '1') lowPowerEnabled = true;
+    const savedOH = localStorage.getItem(ONE_HAND_KEY);
+    if (savedOH === 'left' || savedOH === 'right' || savedOH === 'center') oneHandMode = savedOH;
+  } catch (_) {}
+
+  function applyBodyMobilePrefs() {
+    if (!document.body) return;
+    document.body.classList.toggle('low-power', lowPowerEnabled);
+    document.body.classList.toggle('one-hand-left', oneHandMode === 'left');
+    document.body.classList.toggle('one-hand-right', oneHandMode === 'right');
+  }
+  applyBodyMobilePrefs();
+
   const HAPTIC_KEY = 'cb_haptics_enabled';
   let hapticsEnabled = true;
   try {
@@ -16276,7 +16621,27 @@
       hapticsEnabled = !!val;
       try { localStorage.setItem(HAPTIC_KEY, hapticsEnabled ? '1' : '0'); } catch (_) {}
     },
-    requestWakeLock
+    isLowPower: () => lowPowerEnabled,
+    setLowPower: (val) => {
+      lowPowerEnabled = !!val;
+      try { localStorage.setItem(LOW_POWER_KEY, lowPowerEnabled ? '1' : '0'); } catch (_) {}
+      applyBodyMobilePrefs();
+    },
+    getOneHandMode: () => oneHandMode,
+    getOneHandLabel: () => oneHandMode === 'left' ? '偏左单手' : (oneHandMode === 'right' ? '偏右单手' : '居中标准'),
+    setOneHandMode: (mode) => {
+      oneHandMode = (mode === 'left' || mode === 'right') ? mode : 'center';
+      try { localStorage.setItem(ONE_HAND_KEY, oneHandMode); } catch (_) {}
+      applyBodyMobilePrefs();
+    },
+    cycleOneHandMode: () => {
+      const order = ['center', 'right', 'left'];
+      const next = order[(order.indexOf(oneHandMode) + 1) % order.length];
+      window.NativeAppBridge.setOneHandMode(next);
+      return window.NativeAppBridge.getOneHandLabel();
+    },
+    requestWakeLock,
+    releaseWakeLock
   };
 
   // Native StatusBar & SplashScreen setup
@@ -16367,8 +16732,22 @@
   }, { passive: true });
 
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) requestWakeLock();
+    if (document.hidden) releaseWakeLock();
+    else requestWakeLock();
   });
+  try {
+    if (plugins.App && typeof plugins.App.addListener === 'function') {
+      plugins.App.addListener('appStateChange', ({ isActive }) => {
+        if (isActive) {
+          requestWakeLock();
+          if (typeof window.__onAppLifecycle === 'function') window.__onAppLifecycle(true);
+        } else {
+          releaseWakeLock();
+          if (typeof window.__onAppLifecycle === 'function') window.__onAppLifecycle(false);
+        }
+      });
+    }
+  } catch (_) {}
 
   if ('serviceWorker' in navigator && /^https?:$/i.test(location.protocol)) {
     window.addEventListener('load', function () {
