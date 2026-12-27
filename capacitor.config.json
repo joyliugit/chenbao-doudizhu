@@ -3,15 +3,22 @@
   "appName": "琛宝不会斗地主",
   "webDir": "www",
   "bundledWebRuntime": false,
-  "backgroundColor": "#083526",
+  "backgroundColor": "#2c1b0e",
   "android": {
-    "backgroundColor": "#083526",
+    "backgroundColor": "#2c1b0e",
     "allowMixedContent": false
   },
   "ios": {
-    "backgroundColor": "#083526",
+    "backgroundColor": "#2c1b0e",
     "contentInset": "never",
     "preferredContentMode": "mobile",
     "scrollEnabled": true
+  },
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": true,
+      "style": "DARK",
+      "backgroundColor": "#2c1b0e"
+    }
   }
 }
