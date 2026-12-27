@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>琛宝不会斗地主 v5.9</title>
+<title>琛宝不会斗地主 v6.8</title>
 <meta name="theme-color" content="#083526" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -52,11 +52,15 @@
     margin: 0;
     padding: 0;
     width: 100%;
+    height: 100%;
     min-height: 100%;
     background: var(--bg-ivory);
     color: var(--text-main);
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-    overflow-x: hidden;
+    overflow-x: clip;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
   }
 
   /* Ambient luxury background */
@@ -822,7 +826,7 @@
     transform: translateY(-18px) !important;
     border-color: #0ea5e9;
     box-shadow: 0 10px 20px rgba(14, 165, 233, 0.42), 0 0 0 2px #0ea5e9;
-    z-index: 25 !important;
+    /* v6.8 fix: preserve natural left-to-right stacking so cards to the right stay clickable */
   }
 
   .card-el.played {
@@ -1226,6 +1230,8 @@
   .turning-point-box strong {
     color: var(--gold-deep, #9a6405);
   }
+  .ai-tactics-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; padding: 7px 10px; border-radius: 10px; background: rgba(15, 23, 42, 0.045); border: 1px solid rgba(15, 23, 42, 0.08); font-size: 11px; color: #334155; }
+  .ai-tactic-pill { padding: 2px 8px; border-radius: 999px; background: rgba(14, 165, 233, 0.12); color: #0369a1; font-weight: 700; }
   .play-breakdown-strip {
     display: flex;
     flex-wrap: wrap;
@@ -1633,6 +1639,44 @@
   }
 
   /* v4.8 Season Rank Progress Ladder */
+  /* v6.2 Glory Title Equip Strip */
+  .title-equip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: rgba(180, 128, 32, 0.06);
+    border: 1px solid rgba(180, 128, 32, 0.22);
+    align-items: center;
+  }
+  .title-equip-chip {
+    border: 1px solid rgba(180, 128, 32, 0.3);
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--text-main);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .title-equip-chip:hover:not(:disabled) {
+    border-color: var(--gold);
+    transform: translateY(-1px);
+  }
+  .title-equip-chip.active {
+    background: linear-gradient(135deg, #d97706, #b45309);
+    color: #fffbeb;
+    border-color: #f59e0b;
+    box-shadow: 0 2px 8px rgba(180, 83, 9, 0.28);
+  }
+  .title-equip-chip.locked {
+    opacity: 0.48;
+    cursor: not-allowed;
+    border-style: dashed;
+  }
   .season-progress-box {
     background: linear-gradient(135deg, rgba(16, 86, 61, 0.08), rgba(180, 128, 32, 0.1));
     border: 1px solid rgba(180, 128, 32, 0.28);
@@ -2009,7 +2053,71 @@
     font-size: 11.5px;
     font-weight: 800;
   }
-  .coach-box {
+  .review-timeline-details {
+  margin-top: 8px;
+  border: 1px solid rgba(180, 145, 75, 0.25);
+  border-radius: 10px;
+  background: rgba(255, 253, 246, 0.72);
+  overflow: hidden;
+}
+.review-timeline-details summary {
+  cursor: pointer;
+  padding: 7px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #5b4620;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+.review-timeline-details summary::-webkit-details-marker { display: none; }
+.review-timeline-details summary::after {
+  content: '▾';
+  font-size: 11px;
+  opacity: 0.7;
+  transition: transform 0.2s;
+}
+.review-timeline-details[open] summary::after { transform: rotate(180deg); }
+.review-timeline-list {
+  max-height: 180px;
+  overflow-y: auto;
+  border-top: 1px solid rgba(180, 145, 75, 0.16);
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rtl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.65);
+}
+.rtl-row.rtl-human { background: rgba(16, 185, 129, 0.08); }
+.rtl-row.rtl-skill { background: rgba(217, 151, 20, 0.10); }
+.rtl-main { display: flex; align-items: center; gap: 5px; min-width: 0; flex-wrap: wrap; }
+.rtl-step { font-weight: 700; color: #8c6d32; font-variant-numeric: tabular-nums; }
+.rtl-actor { font-weight: 700; color: #1f2937; }
+.rtl-cards { color: #64748b; font-size: 11px; }
+.rtl-badge {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+.rtl-badge.b-bomb { background: rgba(220, 38, 38, 0.14); color: #b91c1c; }
+.rtl-badge.b-skill { background: rgba(217, 151, 20, 0.18); color: #92400e; }
+.rtl-badge.b-pass { background: rgba(100, 116, 139, 0.12); color: #475569; }
+.coach-box {
     background: linear-gradient(135deg, #eef8ff, #f5f0ff);
     border: 1px solid rgba(11, 116, 184, 0.28);
     border-radius: 12px;
@@ -2463,7 +2571,7 @@
     transform: translateY(-20px) !important;
     border-color: #d99714;
     box-shadow: 0 12px 24px rgba(217, 151, 20, 0.38), 0 0 0 2.5px #f59e0b;
-    z-index: 25 !important;
+    /* v6.8 fix: preserve natural left-to-right stacking so cards to the right stay clickable */
   }
   .hand-area { min-height: 112px; padding: 22px 8px 4px; }
 
@@ -2675,9 +2783,15 @@
   .lobby-stage {
     flex: 1;
     min-height: calc(100dvh - 48px);
-    display: grid;
-    place-items: center;
-    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 16px 16px max(24px, env(safe-area-inset-bottom, 24px));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    overscroll-behavior-y: contain;
   }
   .lobby-unified-card {
     width: 100%;
@@ -3625,6 +3739,137 @@
     .clean-combat-bar .btn-combat-sub,
     .clean-combat-bar .btn-clear-compact { padding: 4px 8px; font-size: 11px; }
   }
+
+  /* v6.2 Mobile Polish: Touch-Action Lock, 2-Row Portrait Hand Fan, Swipe Focus & Reduced Motion */
+  .hand-area {
+    touch-action: none !important;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .hand-area.two-row {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: calc(var(--hand-card-h, 91px) * 1.66 + 18px);
+    padding: 16px 4px 4px;
+    overflow-x: visible;
+  }
+  .hand-area.two-row .hand-track {
+    padding: 0 4px;
+  }
+  .hand-area.two-row .hand-track-row2 {
+    margin-top: calc(var(--hand-card-h, 91px) * -0.42);
+    position: relative;
+    z-index: 3;
+  }
+  .hand-area.two-row .hand-track-row1 {
+    position: relative;
+    z-index: 1;
+  }
+  .card-el.swipe-focus {
+    box-shadow: 0 0 0 2.5px rgba(250, 204, 21, 0.92), 0 10px 22px rgba(0, 0, 0, 0.42) !important;
+    filter: brightness(1.05);
+  }
+  /* v6.8 Swipe range highlight & subtle luxury fan arc */
+  .card-el.swipe-in-range {
+    box-shadow: 0 -2px 0 0 rgba(250, 204, 21, 0.85), 0 8px 18px rgba(14, 165, 233, 0.30);
+  }
+  .hand-area:not(.two-row) .card-el:not(.selected):not(.played) {
+    transform: translateY(var(--fan-y, 0px)) rotate(var(--fan-rot, 0deg));
+  }
+  .hand-area:not(.two-row) .card-el:not(.selected):not(.played):hover {
+    transform: translateY(calc(var(--fan-y, 0px) - 8px)) rotate(var(--fan-rot, 0deg));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hand-area .card-el:not(.selected):not(.played) {
+      transform: none !important;
+      transition: none !important;
+    }
+  }
+  #spark-svg {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  /* v6.4 Audiovisual & Table Feel: Suppress Preview, Semantic Callouts & Landing Bounce */
+  .preview-pill.valid-suppress {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.92), rgba(16, 185, 129, 0.92)) !important;
+    color: #ffffff !important;
+    border-color: rgba(186, 230, 253, 0.9) !important;
+    box-shadow: 0 0 14px rgba(14, 165, 233, 0.42), 0 3px 10px rgba(0, 0, 0, 0.24) !important;
+    animation: previewPulseSoft 1.5s ease-in-out infinite;
+  }
+  .preview-pill.valid-bonus {
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.45), 0 3px 10px rgba(0, 0, 0, 0.22) !important;
+  }
+  @keyframes previewPulseSoft {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-1px) scale(1.03); }
+  }
+  .callout-bubble.plane {
+    background: linear-gradient(135deg, #0284c7, #0ea5e9) !important;
+    color: #fff !important;
+    border-color: #bae6fd !important;
+    box-shadow: 0 6px 18px rgba(14, 165, 233, 0.42) !important;
+  }
+  .callout-bubble.straight {
+    background: linear-gradient(135deg, #b45309, #d99714) !important;
+    color: #fffef5 !important;
+    border-color: #fde68a !important;
+    box-shadow: 0 6px 18px rgba(217, 151, 20, 0.38) !important;
+  }
+  .callout-bubble.suppress {
+    background: linear-gradient(135deg, #0369a1, #059669) !important;
+    color: #fff !important;
+    border-color: #a7f3d0 !important;
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.36) !important;
+  }
+  .card-el.played.land-pop {
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.28));
+  }
+  .card-el.played.land-pop.from-bottom,
+  .card-el.played.land-pop.from-top,
+  .card-el.played.land-pop.from-left,
+  .card-el.played.land-pop.from-right {
+    animation-duration: 0.31s !important;
+    animation-timing-function: cubic-bezier(0.16, 1.18, 0.32, 1.0) !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .battle-shell.shake, .card-el.deal-in, .card-el.play-fly,
+    .preview-pill.valid-suppress, .card-el.played.land-pop {
+      animation: none !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* v6.8 Mobile Bugfix: Android/iOS Smooth Scroll + Natural Card Stacking */
+  .lobby-unified-card {
+    margin: auto 0;
+    flex-shrink: 0;
+  }
+  .modal-card, .drawer, .settings-menu-panel {
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+  }
+  .hand-area .card-el.selected {
+    z-index: auto !important;
+  }
+  @media (orientation: landscape) and (max-height: 560px) {
+    html, body {
+      overflow-x: clip !important;
+      overflow-y: auto !important;
+      touch-action: pan-y;
+    }
+    .lobby-stage {
+      min-height: calc(100dvh - 32px);
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      padding: 8px max(14px, env(safe-area-inset-right, 14px)) max(20px, env(safe-area-inset-bottom, 20px)) max(14px, env(safe-area-inset-left, 14px));
+    }
+  }
 </style>
 </head>
 <body>
@@ -3642,7 +3887,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v5.9';
+  const APP_VERSION = 'v6.8';
   const STORAGE_KEY = 'dianfeng_paiju_save_v1';
 
   // ==================== AUDIO ENGINE (Web Audio API) ====================
@@ -3760,6 +4005,10 @@
         }
         return;
       }
+      if (patType === 'four_two') {
+        this.fourTwo();
+        return;
+      }
       const snaps = Math.min(4, Math.max(1, cardCount));
       for (let i = 0; i < snaps; i++) {
         const d = i * 0.028;
@@ -3772,6 +4021,43 @@
     pass() {
       this.noise(0.032, { filterType: 'lowpass', freq: 950, q: 1.0, vol: 0.11 });
       this.tone(150, 0.045, 'sine', 0.08, 95);
+    },
+
+    // v6.4 Heavy 4-with-2 slam acoustics
+    fourTwo() {
+      for (let i = 0; i < 4; i++) {
+        const d = i * 0.024;
+        this.noise(0.056, { filterType: 'bandpass', freq: 2100 - i * 150, freqEnd: 700, q: 1.0, vol: 0.25, delay: d });
+        this.tone(150 - i * 12, 0.08, 'triangle', 0.15, 52, d);
+      }
+      this.tone(86, 0.18, 'sine', 0.18, 44, 0.06);
+    },
+
+    // v6.4 Crisp emerald/metallic counter-play snap on suppression
+    suppress() {
+      this.noise(0.028, { filterType: 'highpass', freq: 2900, q: 1.5, vol: 0.11, delay: 0.02 });
+      this.tone(587.33, 0.075, 'triangle', 0.085, 880, 0.01);
+    },
+
+    // v6.4 Soft jade chime when trick clears back to a player
+    leadClear() {
+      this.tone(523.25, 0.09, 'sine', 0.07, null, 0);
+      this.tone(659.25, 0.11, 'sine', 0.065, null, 0.065);
+    },
+
+    // v6.4 Dynamic pitch-scaled chip bonus chime
+    bonusChime(amount = 5) {
+      if (amount >= 15) {
+        [659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+          this.tone(f, 0.13, 'triangle', 0.095, null, i * 0.042);
+        });
+      } else if (amount >= 8) {
+        [587.33, 783.99, 1046.5].forEach((f, i) => {
+          this.tone(f, 0.11, 'sine', 0.085, null, i * 0.04);
+        });
+      } else {
+        this.coin();
+      }
     },
 
     // Realistic dealer rapid card-dealing swishes
@@ -4069,16 +4355,38 @@
     particles: [],
     rings: [],
     flashes: [],
+    floatTexts: [],
     rafId: null,
+    isReducedMotion() {
+      try {
+        return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      } catch (e) {
+        return false;
+      }
+    },
     init() {
       this.ctx = this.canvas.getContext('2d');
       this.resize();
       window.addEventListener('resize', () => this.resize());
       this.loop();
     },
+    viewW: 1280,
+    viewH: 720,
+    dpr: 1,
     resize() {
-      this.canvas.width = window.innerWidth;
-      this.canvas.height = window.innerHeight;
+      const vw = Math.max(320, window.innerWidth || 1280);
+      const vh = Math.max(240, window.innerHeight || 720);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.viewW = vw;
+      this.viewH = vh;
+      this.dpr = dpr;
+      this.canvas.width = Math.round(vw * dpr);
+      this.canvas.height = Math.round(vh * dpr);
+      this.canvas.style.width = vw + 'px';
+      this.canvas.style.height = vh + 'px';
+      if (this.ctx && typeof this.ctx.setTransform === 'function') {
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
     },
     wake() {
       if (!this.rafId && this.ctx) this.loop();
@@ -4172,7 +4480,44 @@
     },
     playRipple(cx, cy, color = 'rgba(243, 200, 92, 0.72)') {
       if (!this.ctx) return;
+      if (this.isReducedMotion()) return;
       this.rings.push({ x: cx, y: cy, r: 14, maxR: 115, color, alpha: 0.65, lineW: 2.6, rot: 0 });
+      this.wake();
+    },
+    sparks(x, y, color = '#ffd86b', count = 18) {
+      if (!this.ctx || this.isReducedMotion()) return;
+      const n = Math.min(48, Math.max(4, count));
+      for (let i = 0; i < n; i++) {
+        const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.35;
+        const spd = 3.2 + Math.random() * 6.4;
+        this.particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 2.0,
+          r: 2.8 + Math.random() * 3.6,
+          alpha: 1,
+          decay: 0.02 + Math.random() * 0.014,
+          color,
+          shape: 'diamond',
+          gravity: 0.16
+        });
+      }
+      this.wake();
+    },
+    floatText(text, x, y, color = '#fef08a', size = 22) {
+      if (!this.ctx || !text) return;
+      const reduced = this.isReducedMotion();
+      this.floatTexts.push({
+        text: String(text),
+        x: x != null ? x : window.innerWidth / 2,
+        y: y != null ? y : window.innerHeight * 0.42,
+        vy: reduced ? 0 : -1.15,
+        alpha: 1,
+        decay: reduced ? 0.032 : 0.019,
+        color,
+        size: reduced ? Math.min(size, 18) : size,
+        scale: reduced ? 1 : 1.18
+      });
       this.wake();
     },
     celebrate() {
@@ -4193,21 +4538,21 @@
       if (this.rafId) cancelAnimationFrame(this.rafId);
       const tick = () => {
         const ctx = this.ctx;
-        if (this.particles.length === 0 && this.rings.length === 0 && this.flashes.length === 0) {
+        if (this.particles.length === 0 && this.rings.length === 0 && this.flashes.length === 0 && this.floatTexts.length === 0) {
           if (!this.wasIdle) {
-            ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+            ctx.clearRect(0, 0, this.viewW || this.canvas.width, this.viewH || this.canvas.height);
             this.wasIdle = true;
           }
           this.rafId = null;
           return;
         }
         this.wasIdle = false;
-        ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        ctx.clearRect(0, 0, this.viewW || this.canvas.width, this.viewH || this.canvas.height);
         for (let i = this.flashes.length - 1; i >= 0; i--) {
           const fl = this.flashes[i];
           fl.alpha -= fl.decay;
           if (fl.alpha <= 0) { this.flashes.splice(i, 1); continue; }
-          const w = this.canvas.width, h = this.canvas.height;
+          const w = this.viewW || this.canvas.width, h = this.viewH || this.canvas.height;
           const grad = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.22, w / 2, h / 2, Math.max(w, h) * 0.72);
           grad.addColorStop(0, 'rgba(0,0,0,0)');
           grad.addColorStop(1, fl.color);
@@ -4219,7 +4564,7 @@
           const p = this.particles[i];
           p.x += p.vx;
           p.y += p.vy;
-          p.vy += 0.12;
+          p.vy += (p.gravity != null ? p.gravity : 0.12);
           p.alpha -= p.decay;
           if (p.alpha <= 0) {
             this.particles.splice(i, 1);
@@ -4227,9 +4572,20 @@
           }
           ctx.globalAlpha = p.alpha;
           ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
+          if (p.shape === 'diamond' && ctx.moveTo && ctx.lineTo) {
+            const dr = p.r * 1.45;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y - dr);
+            ctx.lineTo(p.x + dr * 0.68, p.y);
+            ctx.lineTo(p.x, p.y + dr);
+            ctx.lineTo(p.x - dr * 0.68, p.y);
+            ctx.closePath && ctx.closePath();
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
         for (let i = this.rings.length - 1; i >= 0; i--) {
           const rg = this.rings[i];
@@ -4272,6 +4628,29 @@
           }
           ctx.restore();
         }
+        for (let i = this.floatTexts.length - 1; i >= 0; i--) {
+          const ft = this.floatTexts[i];
+          ft.y += ft.vy;
+          ft.scale += (1 - ft.scale) * 0.18;
+          ft.alpha -= ft.decay;
+          if (ft.alpha <= 0) {
+            this.floatTexts.splice(i, 1);
+            continue;
+          }
+          if (ctx.fillText) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, Math.min(1, ft.alpha));
+            ctx.font = `900 ${Math.round(ft.size * ft.scale)}px "PingFang SC","Microsoft YaHei",system-ui,sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = 'rgba(6, 20, 14, 0.78)';
+            ctx.strokeText && ctx.strokeText(ft.text, ft.x, ft.y);
+            ctx.fillStyle = ft.color;
+            ctx.fillText(ft.text, ft.x, ft.y);
+            ctx.restore();
+          }
+        }
         ctx.globalAlpha = 1;
         this.rafId = requestAnimationFrame(tick);
       };
@@ -4305,6 +4684,10 @@
     el.innerHTML = `<span>${title}</span>${detail ? `<span class="atb-detail">${detail}</span>` : ''}`;
     void el.offsetWidth;
     el.classList.add('show');
+    if (kind === 'synergy' && typeof VFX !== 'undefined') {
+      if (VFX.sparks) VFX.sparks('#f59e0b', 18);
+      if (VFX.floatText) VFX.floatText(title, '#fbbf24');
+    }
     if (augBannerTimer) clearTimeout(augBannerTimer);
     augBannerTimer = setTimeout(() => el.classList.remove('show'), 1550);
   }
@@ -4327,7 +4710,8 @@
     VFX.magicCircle(cx, cy, isRocket ? '#f59e0b' : '#ef4444', isRocket ? 270 : (220 + chain * 18), isRocket);
     VFX.screenFlash(isRocket ? '#f59e0b' : '#ef4444', isRocket ? 0.30 : 0.22);
     VFX.burst(cx, cy, isRocket ? '#a855f7' : '#ef4444', 38 + chain * 8);
-    VFX.burst(cx, cy, '#ffd86b', 28 + chain * 6);
+    VFX.sparks(cx, cy, isRocket ? '#fde047' : '#fca5a5', 20 + chain * 6);
+    VFX.floatText(isRocket ? '🚀 王炸清场!' : `💥 ${label}`, cx, cy - 58, isRocket ? '#fde047' : '#fecaca', isRocket ? 28 : 24);
     shakeTable();
     const fx = document.getElementById('bomb-fx');
     fx.textContent = label;
@@ -4394,7 +4778,9 @@
     { id: 'pair_carnival', name: '双喜临门', tag: '对子狂欢', desc: '本局每次打出对子或连对，金库立即奖赏 +6 筹码（每人每局最多 3 次）。' },
     { id: 'shield_bounty', name: '铁壁悬赏', tag: '抗压有赏', desc: '本局每次选择 PASS 暂避锋芒时，金库补偿 +4 筹码稳健补贴（每人每局最多 3 次）。' },
     { id: 'triple_feast', name: '三军齐发', tag: '三带加赏', desc: '本局每次打出三张、三带一、三带二或飞机时，金库立即奖赏 +8 筹码（每人每局最多 3 次）。' },
-    { id: 'opening_gale', name: '风起云涌', tag: '压制加赏', desc: '本局每次成功压制对手且打出 ≥2 张牌时，金库立即奖赏 +6 筹码（每人每局最多 3 次）。' }
+    { id: 'opening_gale', name: '风起云涌', tag: '压制加赏', desc: '本局每次成功压制对手且打出 ≥2 张牌时，金库立即奖赏 +6 筹码（每人每局最多 3 次）。' },
+    { id: 'single_duel', name: '单骑闯关', tag: '单张加赏', desc: '本局每次打出点数 ≥ 10（10～王）的单张牌，金库立即奖赏 +5 筹码（每人每局最多 3 次）。' },
+    { id: 'bounty_mirror', name: '金库共振', tag: '连锁回响', desc: '本局任意玩家发动主动强化卡时，金库额外赏赐 +10 筹码回响金（每人每局限 2 次）并绽放共振光环！' }
   ];
 
   const AUGMENTS = [
@@ -4423,7 +4809,9 @@
     { id: 'pair_vault', name: '成双金库', rarity: 'epic', rarityText: '史诗', type: 'passive', desc: '每次打出对子或连对立即 +6 筹码（最多 4 次）；打出连对时额外触发「连对暴击」再 +5 筹码！' },
     { id: 'hand_shield', name: '金钟护体', rarity: 'rare', rarityText: '稀有', type: 'active', desc: '主动(1次)：开启金钟护盾立即 +10 筹码，且本局若遭对手炸弹/王炸轰炸时自动反震获赔 +14 筹码！' },
     { id: 'triple_lord', name: '三连统帅', rarity: 'epic', rarityText: '史诗', type: 'passive', desc: '每次打出三张、三带或飞机立即 +7 筹码（最多 3 次）；若带翅膀再触发「统帅齐射」额外 +5 筹码！' },
-    { id: 'tempo_steal', name: '先手夺势', rarity: 'epic', rarityText: '史诗', type: 'active', desc: '主动(1次)：桌面有对手出牌时，强制清空桌面立即夺回自由领出权，并获金库 +8 筹码战术补助！' }
+    { id: 'tempo_steal', name: '先手夺势', rarity: 'epic', rarityText: '史诗', type: 'active', desc: '主动(1次)：桌面有对手出牌时，强制清空桌面立即夺回自由领出权，并获金库 +8 筹码战术补助！' },
+    { id: 'single_sniper', name: '孤胆狙击', rarity: 'epic', rarityText: '史诗', type: 'passive', desc: '每次用单张成功压制对手立即 +6 筹码（最多 4 次）；若主点数 ≥ J 再触发「精准狙杀」额外 +4 筹码！' },
+    { id: 'card_upgrade', name: '点石成金', rarity: 'legend', rarityText: '传说', type: 'active', desc: '主动(1次)：选中 1 张 3～K 手牌，直接炼化为王牌 A 并获金库 +6 筹码锻造补助！' }
   ];
 
   const SYNERGIES = [
@@ -4442,14 +4830,16 @@
     { id: 'twin_treasury', name: '双倍金库', match: (ev, aug) => ev === 'pair_carnival' && aug === 'pair_vault', desc: '每次打出对子或连对时额外再 +5 筹码' },
     { id: 'iron_fortress', name: '铜墙铁壁', match: (ev, aug) => ev === 'shield_bounty' && aug === 'hand_shield', desc: '发动金钟护体即时补助翻倍（+20），遭炸弹反震赔偿升至 +20' },
     { id: 'triple_thunder', name: '铁骑奔雷', match: (ev, aug) => ev === 'triple_feast' && aug === 'triple_lord', desc: '每次打出三张/三带/飞机时额外再 +6 筹码并绽放金雷光环' },
-    { id: 'gale_breaker', name: '疾风破阵', match: (ev, aug) => ev === 'opening_gale' && aug === 'tempo_steal', desc: '发动先手夺势即时补助翻倍至 +18 筹码，且本局后续每次压制再 +4 筹码' }
+    { id: 'gale_breaker', name: '疾风破阵', match: (ev, aug) => ev === 'opening_gale' && aug === 'tempo_steal', desc: '发动先手夺势即时补助翻倍至 +18 筹码，且本局后续每次压制再 +4 筹码' },
+    { id: 'lone_wolf', name: '孤胆枪王', match: (ev, aug) => ev === 'single_duel' && aug === 'single_sniper', desc: '每次单张压制额外再 +5 筹码并绽放青金狙击星芒' },
+    { id: 'midas_touch', name: '黄金炼金', match: (ev, aug) => ev === 'bounty_mirror' && aug === 'card_upgrade', desc: '发动点石成金补助升至 +16 筹码，且打出点化王牌 A 时再触发 +8 筹码「炼金余晖」' }
   ];
 
   const AUG_ARCHETYPE_MAP = {
     bomb_mania: '爆破流', copy_master: '爆破流', rank_shift: '爆破流', twin_forge: '爆破流',
-    ultimate_invert: '控场流', momentum_surge: '控场流', vault_tax: '控场流', tailwind_combo: '控场流', streak_king: '控场流', xray_eye: '控场流', hand_shield: '控场流', tempo_steal: '控场流',
+    ultimate_invert: '控场流', momentum_surge: '控场流', vault_tax: '控场流', tailwind_combo: '控场流', streak_king: '控场流', xray_eye: '控场流', hand_shield: '控场流', tempo_steal: '控场流', single_sniper: '控场流',
     gambler_instinct: '收益流', chip_reaper: '收益流', mirror_shield: '收益流', straight_pro: '收益流', royal_crown: '收益流', comeback: '收益流', pair_vault: '收益流', triple_lord: '收益流',
-    fate_reforge: '构筑流', lucky_num: '构筑流', ace_trade: '构筑流', double_chance: '构筑流', time_rewind: '构筑流', clean_sweep: '构筑流'
+    fate_reforge: '构筑流', lucky_num: '构筑流', ace_trade: '构筑流', double_chance: '构筑流', time_rewind: '构筑流', clean_sweep: '构筑流', card_upgrade: '构筑流'
   };
   const ARCHETYPE_ICON = { '爆破流': '💣', '控场流': '🛡️', '收益流': '🪙', '构筑流': '🔮' };
 
@@ -4468,6 +4858,8 @@
     const highCards = seat.hand.filter(c => c.rank >= 13).length;
     const royalCards = seat.hand.filter(c => c.rank >= 14).length;
     if (aug.id === 'triple_lord' && hasTriple) return '👍 手握三张';
+    if (aug.id === 'single_sniper' && seat.hand.filter(c => c.rank >= 11 && cnt[c.rank] === 1).length >= 3) return '🎯 单张压制';
+    if (aug.id === 'card_upgrade' && lowSingles >= 1) return '🪙 炼化孤张';
     if ((aug.id === 'twin_forge' || aug.id === 'rank_shift' || aug.id === 'copy_master') && hasTriple) return '👍 易凑炸弹';
     if (aug.id === 'bomb_mania' && hasBomb) return '👍 手握现炸';
     if ((aug.id === 'fate_reforge' || aug.id === 'ace_trade' || aug.id === 'clean_sweep') && lowSingles >= 2) return '👍 化解孤张';
@@ -4496,7 +4888,9 @@
     { id: 'speed_finish', name: '极速收官', reward: 18, desc: '本局自身出牌总次数 ≤ 6 手并获胜' },
     { id: 'zero_pass_win', name: '零过牌霸主', reward: 16, desc: '本局全程 0 次 PASS 并取得胜利' },
     { id: 'high_pressure', name: '高牌压境', reward: 14, desc: '本局至少打出 3 次主点数 ≥ Q 的牌型' },
-    { id: 'combo_master', name: '大牌型大师', reward: 15, desc: '本局至少打出 2 次 ≥ 5 张的组合牌型' }
+    { id: 'combo_master', name: '大牌型大师', reward: 15, desc: '本局至少打出 2 次 ≥ 5 张的组合牌型' },
+    { id: 'triple_storm', name: '三连风暴', reward: 16, desc: '本局至少打出 2 次三张、三带或飞机牌型' },
+    { id: 'tempo_master', name: '节奏主宰', reward: 15, desc: '本局用 ≥ 2 张牌成功压制对手至少 3 次' }
   ];
 
   const AI_PERSONAS = [
@@ -4592,7 +4986,7 @@
     { id: 'grade_s', icon: '⭐', name: '完美 S 级', desc: '单局复盘获得 S 综合评级' },
     { id: 'chips_180', icon: '🪙', name: '筹码大亨', desc: '单赛季持有筹码达到 180 以上' },
     { id: 'tasks_3', icon: '🎯', name: '悬赏猎人', desc: '累计完成 3 次秘密悬赏任务' },
-    { id: 'puzzle_all', icon: '🧩', name: '残局破壁者', desc: '通关全部 9 道精选残局挑战' },
+    { id: 'puzzle_all', icon: '🧩', name: '残局破壁者', desc: '通关全部 13 道精选残局挑战' },
     { id: 'daily_win', icon: '📅', name: '每日先锋', desc: '通关至少 1 次每日固定种子挑战' },
     { id: 'codex_10', icon: '📖', name: '图鉴收藏家', desc: '累计收集使用过至少 10 张不同强化卡' },
     { id: 'house_rule_win', icon: '⚙️', name: '房规主宰', desc: '在开启任意自定义房规的对局中获胜' },
@@ -4602,8 +4996,32 @@
     { id: 'hard_master', icon: '🧠', name: '算师克星', desc: '在「困难」AI 难度下赢得至少 1 场对局胜利' },
     { id: 'iron_wall', icon: '🛡️', name: '铜墙铁壁', desc: '持有「金钟护体」或激活「铜墙铁壁」联动并赢得对局' },
     { id: 'pair_tycoon', icon: '👯', name: '双星大亨', desc: '单局打出至少 3 次对子或连对并获胜' },
-    { id: 'classic3_team', icon: '🤝', name: '默契拍档', desc: '在「三人斗地主」模式下赢得至少 1 场对局胜利' }
+    { id: 'classic3_team', icon: '🤝', name: '默契拍档', desc: '在「三人斗地主」模式下赢得至少 1 场对局胜利' },
+    { id: 'triple_thunder_ach', icon: '🐎', name: '铁骑奔雷', desc: '激活「铁骑奔雷」联动或单局打出 ≥ 2 次三带/飞机并获胜' },
+    { id: 'gale_breaker_ach', icon: '🌪️', name: '疾风破阵', desc: '发动「先手夺势」或激活「疾风破阵」联动并获胜' },
+    { id: 'eff_master', icon: '🎯', name: '效率大师', desc: '单局获胜且复盘手牌效率指数达到 85% 以上' },
+    { id: 'lone_wolf_ach', icon: '🔫', name: '孤胆枪王', desc: '激活「孤胆枪王」联动或单局用单张压制对手至少 3 次并获胜' },
+    { id: 'midas_touch_ach', icon: '✨', name: '点石成金', desc: '发动「点石成金」或激活「黄金炼金」联动并赢得对局' },
+    { id: 'combo_artist', icon: '🎼', name: '连招大师', desc: '单局获胜且复盘组合转化率达到 70% 以上' }
   ];
+
+  const GLORY_TITLES = [
+    { id: 'rookie', minAch: 0, icon: '🃏', name: '牌桌新秀' },
+    { id: 'regular', minAch: 4, icon: '🎲', name: '常胜赌客' },
+    { id: 'tactician', minAch: 8, icon: '🧠', name: '算牌奇才' },
+    { id: 'synergist', minAch: 12, icon: '✦', name: '联动宗师' },
+    { id: 'legend', minAch: 16, icon: '🔥', name: '癫疯传奇' },
+    { id: 'god', minAch: 20, icon: '👑', name: '至尊牌神' },
+    { id: 'emperor', minAch: 23, icon: '🌌', name: '牌局大帝' }
+  ];
+
+  function getEquippedTitle(stats) {
+    const unlockedCount = (stats?.achievements || []).length;
+    const unlockedTitles = GLORY_TITLES.filter(t => unlockedCount >= t.minAch);
+    const savedId = stats?.equippedTitle;
+    const found = unlockedTitles.find(t => t.id === savedId);
+    return found || unlockedTitles[unlockedTitles.length - 1] || GLORY_TITLES[0];
+  }
 
   const ENDGAME_PUZZLES = [
     {
@@ -4767,6 +5185,76 @@
         { r: 3, s: '♠' }, { r: 5, s: '♦' }
       ],
       initialPlay: { seatIdx: 1, cards: [{ r: 10, s: '♠' }, { r: 10, s: '♥' }] }
+    },
+    {
+      id: 'p10_triple_thunder',
+      title: '第 10 关 · 铁骑奔雷',
+      diff: '联动实战',
+      desc: '激活「三军齐发 × 三连统帅」铁骑奔雷联动！手握双三带与顶级单牌 A，连续两手三带一轰出 +52 筹码并稳稳控顶收官！',
+      eventId: 'triple_feast',
+      playerAugId: 'triple_lord',
+      aiAugId: 'bomb_mania',
+      playerHand: [
+        { r: 11, s: '♠' }, { r: 11, s: '♥' }, { r: 11, s: '♣' }, { r: 4, s: '♦' },
+        { r: 14, s: '♠' }, { r: 14, s: '♥' }, { r: 14, s: '♣' }, { r: 5, s: '♦' },
+        { r: 14, s: '♦' }
+      ],
+      aiHand: [
+        { r: 13, s: '♠' }, { r: 13, s: '♥' }, { r: 13, s: '♣' }, { r: 6, s: '♦' },
+        { r: 10, s: '♠' }, { r: 9, s: '♥' }
+      ],
+      initialPlay: null
+    },
+    {
+      id: 'p11_gale_breaker',
+      title: '第 11 关 · 疾风破阵',
+      diff: '绝境抢权',
+      desc: '激活「风起云涌 × 先手夺势」疾风破阵联动！开局遭遇对手对 K 压境，立即发动「先手夺势」清场夺权（+18 筹码并激活追击），接五连顺与对 A 强势反杀！',
+      eventId: 'opening_gale',
+      playerAugId: 'tempo_steal',
+      aiAugId: 'royal_crown',
+      playerHand: [
+        { r: 6, s: '♠' }, { r: 7, s: '♥' }, { r: 8, s: '♣' }, { r: 9, s: '♦' }, { r: 10, s: '♠' },
+        { r: 14, s: '♠' }, { r: 14, s: '♥' }
+      ],
+      aiHand: [
+        { r: 12, s: '♠' }, { r: 12, s: '♥' }, { r: 5, s: '♣' }, { r: 3, s: '♦' }
+      ],
+      initialPlay: { seatIdx: 1, cards: [{ r: 13, s: '♠' }, { r: 13, s: '♥' }] }
+    },
+    {
+      id: 'p12_lone_wolf',
+      title: '第 12 关 · 孤胆枪王',
+      diff: '狙击联动',
+      desc: '激活「单骑闯关 × 孤胆狙击」孤胆枪王联动！对手开局单 10 试探，用单 J、单 Q、单 A 连环狙击压制夺权（单手最高 +20 筹码），再甩出 6-7-8-9-10 顺子潇洒收官！',
+      eventId: 'single_duel',
+      playerAugId: 'single_sniper',
+      aiAugId: 'royal_crown',
+      playerHand: [
+        { r: 11, s: '♠' }, { r: 12, s: '♥' }, { r: 14, s: '♠' },
+        { r: 6, s: '♠' }, { r: 7, s: '♥' }, { r: 8, s: '♣' }, { r: 9, s: '♦' }, { r: 10, s: '♠' }
+      ],
+      aiHand: [
+        { r: 13, s: '♠' }, { r: 9, s: '♥' }, { r: 4, s: '♣' }, { r: 3, s: '♦' }
+      ],
+      initialPlay: { seatIdx: 1, cards: [{ r: 10, s: '♥' }] }
+    },
+    {
+      id: 'p13_midas_touch',
+      title: '第 13 关 · 黄金炼金',
+      diff: '炼金绝杀',
+      desc: '激活「金库共振 × 点石成金」黄金炼金联动！对手单 K 压场，选中单张 3 发动「点石成金」炼化为王牌 A（瞬爆 +26 筹码），再以点化 A 压制触发 +8 炼金余晖并携 888 带 5 一手绝杀！',
+      eventId: 'bounty_mirror',
+      playerAugId: 'card_upgrade',
+      aiAugId: 'streak_king',
+      playerHand: [
+        { r: 3, s: '♣' }, { r: 14, s: '♠' },
+        { r: 8, s: '♠' }, { r: 8, s: '♥' }, { r: 8, s: '♣' }, { r: 5, s: '♦' }
+      ],
+      aiHand: [
+        { r: 12, s: '♠' }, { r: 11, s: '♥' }, { r: 6, s: '♦' }
+      ],
+      initialPlay: { seatIdx: 1, cards: [{ r: 13, s: '♠' }] }
     }
   ];
 
@@ -5172,6 +5660,15 @@
         }
         return cnt;
       };
+      const unseenHigherTriples = (rank) => {
+        const myP = rankPower(rank);
+        let cnt = 0;
+        for (const rStr of Object.keys(unseen)) {
+          const r = Number(rStr);
+          if (r <= 15 && unseen[r] >= 3 && rankPower(r) > myP) cnt++;
+        }
+        return cnt;
+      };
       const isAbsoluteTop = (pat) => {
         if (!pat) return false;
         if (pat.type === 'rocket') return true;
@@ -5186,9 +5683,32 @@
         if (unseenBombCount > 0) return false;
         if (pat.type === 'single') return unseenHigherSingles(pat.main) === 0;
         if (pat.type === 'pair') return unseenHigherPairs(pat.main) === 0;
+        if (pat.type === 'triple' || pat.type === 'triple_one' || pat.type === 'triple_pair') {
+          return unseenHigherTriples(pat.main) === 0;
+        }
+        if (pat.type === 'straight' || pat.type === 'double_straight') {
+          return unseenHigherRun(pat.type, pat.main, pat.len) === 0;
+        }
         return false;
       };
-      return { unseen, unseenBombCount, unseenRocketThreat, unseenHigherSingles, unseenHigherPairs, isAbsoluteTop };
+      // v6.5 Public-only straight / double_straight top-run inference (main = lowest rank, len = rank span)
+      const unseenHigherRun = (type, mainRank, len) => {
+        if (!len || !mainRank) return 1;
+        const need = type === 'double_straight' ? 2 : 1;
+        const span = len;
+        if (span < 3) return 1;
+        const maxLow = 14 - span + 1;
+        let possibleHigher = 0;
+        for (let low = mainRank + 1; low <= maxLow; low++) {
+          let ok = true;
+          for (let r = low; r < low + span; r++) {
+            if ((unseen[r] || 0) < need) { ok = false; break; }
+          }
+          if (ok) possibleHigher++;
+        }
+        return possibleHigher;
+      };
+      return { unseen, unseenBombCount, unseenRocketThreat, unseenHigherSingles, unseenHigherPairs, unseenHigherTriples, unseenHigherRun, isAbsoluteTop };
     },
 
     // Public-only win probability estimate for any seat (never peeks hidden opponent hands)
@@ -5322,12 +5842,55 @@
         }
       }
 
+      if (seat.augment.id === 'xray_eye' && oppMinCards <= 9) {
+        const oppSeat = State.seats.find(s => s !== seat && s.hand && s.hand.length > 0 && (State.mode !== 'classic3' || s.role !== seat.role));
+        if (oppSeat && oppSeat.hand.length > 0) {
+          const picked = oppSeat.hand[Math.floor(Math.random() * oppSeat.hand.length)];
+          seat.aiPeekedRank = picked.rank;
+          consumeActiveAug(seat);
+          if (State.aiTactics) State.aiTactics.activeAugCount++;
+          VFX.aura('#06b6d4');
+          AudioFX.augment();
+          seat.bubble = { text: `透视眼！看穿 ${rankLabel(picked.rank)}！`, style: 'aug', ts: Date.now() };
+          if (oppSeat.isHuman) showToast(`👁️ ${seat.name} 发动透视眼，看穿了你的 ${rankLabel(picked.rank)}！`);
+          recordHighlight(`👁️ ${seat.name} 发动「透视眼」锁定了 ${oppSeat.name} 的 ${rankLabel(picked.rank)}`);
+          recordPlayLog(seat.name, '⚡ 发动透视眼', `看穿 ${oppSeat.name} 的 ${rankLabel(picked.rank)}`, 'skill');
+          return true;
+        }
+      }
+
+      if (seat.augment.id === 'card_upgrade' && seat.hand.length >= 3) {
+        const cntMap = {};
+        seat.hand.forEach(c => { cntMap[c.rank] = (cntMap[c.rank] || 0) + 1; });
+        const deadLow = seat.hand.filter(c => c.rank <= 10 && cntMap[c.rank] === 1).sort((a, b) => a.rank - b.rank)[0];
+        const fallbackCard = seat.hand.filter(c => c.rank <= 13).sort((a, b) => a.rank - b.rank)[0];
+        const target = deadLow || fallbackCard;
+        if (target) {
+          const oldLbl = rankLabel(target.rank);
+          target.rank = 14;
+          target.isMidas = true;
+          seat.hand = CardEngine.sortHand(seat.hand, 'rank');
+          consumeActiveAug(seat);
+          if (State.aiTactics) State.aiTactics.activeAugCount++;
+          const isMidas = seat.synergy?.id === 'midas_touch';
+          addBonus(seat, isMidas ? 16 : 6, isMidas ? '联动·黄金炼金' : '点石成金');
+          VFX.aura('#f59e0b');
+          if (VFX.sparks) VFX.sparks('#fbbf24', 20);
+          AudioFX.augment();
+          seat.bubble = { text: `点石成金！${oldLbl} → A！`, style: 'aug', ts: Date.now() };
+          recordHighlight(`🪙 ${seat.name} 发动「点石成金」将 ${oldLbl} 炼化为王牌 A`);
+          recordPlayLog(seat.name, '⚡ 发动点石成金', `${oldLbl} 炼化为王牌 A`, 'skill');
+          return true;
+        }
+      }
+
       if (seat.augment.id === 'tempo_steal' && prevPat && (oppMinCards <= 5 || CardEngine.effectiveValue(prevPat, ctx) >= 13)) {
         State.lastPlay = null;
         State.passCount = 0;
         State.invertedThisTrick = false;
         seat.taskStats.galeActive = true;
         consumeActiveAug(seat);
+        if (State.aiTactics) State.aiTactics.activeAugCount++;
         const isGale = seat.synergy?.id === 'gale_breaker';
         addBonus(seat, isGale ? 18 : 8, isGale ? '联动·疾风破阵' : '先手夺势');
         VFX.augBurst('#0ea5e9');
@@ -5370,7 +5933,8 @@
         }
       }
 
-      if (seat.augment.id === 'clean_sweep' && seat.hand.length >= 4) {
+      const isMirrorBounty = State.event?.id === 'bounty_mirror' && (seat.taskStats?.bountyMirrorPaid || 0) < 2;
+      if (seat.augment.id === 'clean_sweep' && seat.hand.length >= (isMirrorBounty ? 3 : 4)) {
         const cnt = {};
         seat.hand.forEach(c => { cnt[c.rank] = (cnt[c.rank] || 0) + 1; });
         const burnTargets = seat.hand.filter(c => c.rank <= 7 && cnt[c.rank] === 1).slice(0, Math.min(2, seat.hand.length - 1));
@@ -5413,7 +5977,7 @@
         }
       }
 
-      if (seat.augment.id === 'ace_trade' && !prevPat && State.fateDeck.length > 0 && seat.hand.length >= 8) {
+      if (seat.augment.id === 'ace_trade' && !prevPat && State.fateDeck.length > 0 && seat.hand.length >= (isMirrorBounty ? 5 : 8)) {
         const cnt = {};
         seat.hand.forEach(c => { cnt[c.rank] = (cnt[c.rank] || 0) + 1; });
         const lowSingleIdx = seat.hand.findIndex(c => c.rank <= 6 && cnt[c.rank] === 1);
@@ -5486,33 +6050,6 @@
         }
       }
 
-      // v3.3 Hard AI Endgame Guard: Opponent down to 1 or 2 cards on free lead
-      if (difficulty === 'hard' && !prevPat && oppMinCards <= 2) {
-        if (oppMinCards === 1) {
-          const nonSingle = plays.filter(p => p.pat.type !== 'single' && p.pat.type !== 'bomb' && p.pat.type !== 'rocket');
-          if (nonSingle.length > 0) {
-            nonSingle.sort((a, b) => b.cards.length - a.cards.length);
-            return nonSingle[0];
-          }
-          const singles = plays.filter(p => p.pat.type === 'single');
-          if (singles.length > 0) {
-            singles.sort((a, b) => CardEngine.effectiveValue(b.pat, ctx) - CardEngine.effectiveValue(a.pat, ctx));
-            return singles[0]; // Top-card block against 1-card opponent!
-          }
-        } else if (oppMinCards === 2) {
-          const nonPair = plays.filter(p => p.pat.type !== 'pair' && p.pat.type !== 'bomb' && p.pat.type !== 'rocket');
-          if (nonPair.length > 0) {
-            nonPair.sort((a, b) => b.cards.length - a.cards.length);
-            return nonPair[0];
-          }
-          const pairs = plays.filter(p => p.pat.type === 'pair');
-          if (pairs.length > 0) {
-            pairs.sort((a, b) => CardEngine.effectiveValue(b.pat, ctx) - CardEngine.effectiveValue(a.pat, ctx));
-            return pairs[0]; // Top-pair block against 2-card opponent!
-          }
-        }
-      }
-
       if (difficulty === 'easy') {
         if (!prevPat) return plays[Math.floor(Math.random() * Math.min(plays.length, 4))];
         const best = plays[0];
@@ -5524,14 +6061,46 @@
       const baseEst = this.estimateTurns(seat.hand);
       const unseenInfo = difficulty === 'hard' ? this.analyzeUnseen(seat, ctx) : null;
 
-      // v4.2 Hard AI Guaranteed 2-Turn Win Sequence: if leading with an absolute top play whose remainder clears in 1 play, take it!
-      if (difficulty === 'hard' && !prevPat && unseenInfo && baseEst.turns <= 3) {
+      // v4.2/v6.0/v6.5 Hard AI Guaranteed 2-Turn Win Sequence (both free lead & suppress turns; covers singles, pairs, triples, straights & double straights)
+      if (difficulty === 'hard' && unseenInfo && baseEst.turns <= 3) {
         for (const p of plays) {
           if (!unseenInfo.isAbsoluteTop(p.pat)) continue;
           const ids = new Set(p.cards.map(c => c.id));
           const rem = seat.hand.filter(c => !ids.has(c.id));
           if (rem.length > 0 && CardEngine.analyze(rem, ctx)) {
+            if (!seat.isHuman && State.aiTactics) State.aiTactics.topLockCount++;
             return p;
+          }
+        }
+      }
+
+      // v3.3/v6.0 Hard AI Endgame Guard: Opponent down to 1 or 2 cards on free lead
+      if (difficulty === 'hard' && !prevPat && oppMinCards <= 2) {
+        if (oppMinCards === 1) {
+          const nonSingle = plays.filter(p => p.pat.type !== 'single' && p.pat.type !== 'bomb' && p.pat.type !== 'rocket');
+          if (nonSingle.length > 0) {
+            nonSingle.sort((a, b) => b.cards.length - a.cards.length);
+            if (!seat.isHuman && State.aiTactics) State.aiTactics.antiLowDefCount++;
+            return nonSingle[0];
+          }
+          const singles = plays.filter(p => p.pat.type === 'single');
+          if (singles.length > 0) {
+            singles.sort((a, b) => CardEngine.effectiveValue(b.pat, ctx) - CardEngine.effectiveValue(a.pat, ctx));
+            if (!seat.isHuman && State.aiTactics) State.aiTactics.antiLowDefCount++;
+            return singles[0]; // Top-card block against 1-card opponent!
+          }
+        } else if (oppMinCards === 2) {
+          const nonPair = plays.filter(p => p.pat.type !== 'pair' && p.pat.type !== 'bomb' && p.pat.type !== 'rocket');
+          if (nonPair.length > 0) {
+            nonPair.sort((a, b) => b.cards.length - a.cards.length);
+            if (!seat.isHuman && State.aiTactics) State.aiTactics.antiLowDefCount++;
+            return nonPair[0];
+          }
+          const pairs = plays.filter(p => p.pat.type === 'pair');
+          if (pairs.length > 0) {
+            pairs.sort((a, b) => CardEngine.effectiveValue(b.pat, ctx) - CardEngine.effectiveValue(a.pat, ctx));
+            if (!seat.isHuman && State.aiTactics) State.aiTactics.antiLowDefCount++;
+            return pairs[0]; // Top-pair block against 2-card opponent!
           }
         }
       }
@@ -5587,6 +6156,48 @@
           if (isBomb && (augId === 'bomb_mania' || evId === 'bomb_feast') && prevPat && oppMinCards <= 7) {
             score += 12;
           }
+          // v6.0 Hard AI synergy awareness for v5.2 triple_lord / triple_feast & opening_gale / gale_breaker
+          const isTripleFam = p.pat.type === 'triple' || p.pat.type === 'triple_one' || p.pat.type === 'triple_pair' || p.pat.type.startsWith('plane');
+          if (isTripleFam && (augId === 'triple_lord' || evId === 'triple_feast')) {
+            const hasWings = p.pat.type === 'triple_one' || p.pat.type === 'triple_pair' || p.pat.type === 'plane_single' || p.pat.type === 'plane_pair';
+            score += hasWings ? 15 : 9;
+            if (seat.synergy?.id === 'triple_thunder') score += 8;
+          }
+          if (prevPat && p.cards.length >= 2 && (evId === 'opening_gale' || (seat.synergy?.id === 'gale_breaker' && seat.taskStats?.galeActive))) {
+            score += 11;
+          }
+          // v6.5 Hard AI synergy awareness for v6.4 single_sniper / single_duel / lone_wolf / midas_touch
+          if (p.pat.type === 'single') {
+            if (evId === 'single_duel' && p.pat.main >= 10 && (seat.taskStats?.singleDuelPaid || 0) < 3) {
+              score += 7;
+            }
+            if (prevPat && augId === 'single_sniper' && (seat.taskStats?.singleSniperPaid || 0) < 4) {
+              score += p.pat.main >= 11 ? 14 : 9;
+              if (seat.synergy?.id === 'lone_wolf') score += 6;
+            }
+          }
+          if (seat.synergy?.id === 'midas_touch' && p.cards.some(c => c.isMidas)) {
+            score += prevPat ? 14 : 8;
+          }
+          // v6.0 Hard AI Anti-Low-Card Defense (报单/报双防线): avoid feeding singles to 1-card opp or small pairs to 2-card opp
+          if (!prevPat && oppMinCards === 1 && rem.length > 0) {
+            if (p.pat.type !== 'single') {
+              score += 28;
+            } else {
+              // Forced to lead single against 1-card opponent: prefer top/high single (顶大单) instead of feeding small single
+              score += val * 3.4;
+            }
+          } else if (!prevPat && oppMinCards === 2 && rem.length > 0) {
+            if (p.pat.type === 'pair' && val < 12) {
+              score -= 22;
+            } else if (p.pat.type !== 'pair') {
+              score += 10;
+            }
+          }
+          // v6.0 Hard AI xray_eye peeked-card avoidance: don't feed a smaller single/pair under known peeked card
+          if (seat.aiPeekedRank && !prevPat && (p.pat.type === 'single' || p.pat.type === 'pair') && p.pat.main < seat.aiPeekedRank && oppMinCards <= 5) {
+            score -= 9;
+          }
         }
         // Persona control bias when opponent is low on cards
         if (oppMinCards <= 5 && prevPat) score += 16 * persona.controlWeight;
@@ -5596,13 +6207,25 @@
       scored.sort((a, b) => b.score - a.score);
       const top = scored[0];
 
-      if (!prevPat) return top.p;
+      if (!prevPat) {
+        if (!seat.isHuman && difficulty === 'hard' && State.aiTactics) {
+          if (oppMinCards <= 2 && top.p.pat.type !== (oppMinCards === 1 ? 'single' : 'pair')) {
+            State.aiTactics.antiLowDefCount++;
+          } else if (oppMinCards === 1 && top.p.pat.type === 'single' && top.val >= 12) {
+            State.aiTactics.antiLowDefCount++;
+          }
+        }
+        return top.p;
+      }
 
       // Decide whether to pass when following
       if (top.isBomb) {
         const urge = oppMinCards <= 5 ? 38 : (top.remTurns <= 2 ? 32 : 0);
         const saveScore = persona.bombSaveBias - urge;
-        if (saveScore > 10 && Math.random() < 0.72) return null;
+        if (saveScore > 10 && Math.random() < 0.72) {
+          if (!seat.isHuman && State.aiTactics) State.aiTactics.bombSaveCount++;
+          return null;
+        }
       } else if (top.val >= 14 && oppMinCards > 8 && persona.passBias > 8 && top.remTurns > 3) {
         if (Math.random() < 0.45) return null;
       }
@@ -6104,7 +6727,9 @@
       legendAugsOnly: false,
       noBombs: false,
       turboMode: false,
-      openHand: false
+      openHand: false,
+      allInBounty: false,
+      echoSkill: false
     },
     showRules: false,
     showAchievements: false,
@@ -6146,6 +6771,7 @@
     roundPlayLog: [],
     showPlayLog: false,
     roundHighlights: [],
+    aiTactics: { topLockCount: 0, antiLowDefCount: 0, bombSaveCount: 0, activeAugCount: 0 },
     turnCounter: 0,
     roundBombsCount: 0,
     summaryData: null,
@@ -6194,6 +6820,8 @@
       maxSinglePlay: 0,
       highPlays: 0,
       bigComboPlays: 0,
+      tripleFamilyPlays: 0,
+      multiCardSuppress: 0,
       taxPaid: 0,
       lastPlayType: '',
       tailwindCount: 0,
@@ -6318,6 +6946,7 @@
     State.showPlayLog = false;
     State.roundPlayLog = [];
     State.roundHighlights = [];
+    State.aiTactics = { topLockCount: 0, antiLowDefCount: 0, bombSaveCount: 0, activeAugCount: 0 };
     State.roundBombsCount = 0;
     State.turnCounter = 0;
     State.lastStandTriggered = false;
@@ -6521,6 +7150,7 @@
     State.playedHistory = [];
     State.roundPlayLog = [];
     State.roundHighlights = [];
+    State.aiTactics = { topLockCount: 0, antiLowDefCount: 0, bombSaveCount: 0, activeAugCount: 0 };
     State.turnCounter = 0;
     State.lastStandTriggered = false;
     State.landlordIdx = -1;
@@ -6667,7 +7297,7 @@
     }
 
     // AI seats pick augments (normal/hard can also wield supported active/trigger augments)
-    const aiSupportedActives = new Set(['ultimate_invert', 'rank_shift', 'ace_trade', 'double_chance', 'fate_reforge', 'twin_forge', 'clean_sweep', 'copy_master', 'hand_shield', 'tempo_steal']);
+    const aiSupportedActives = new Set(['ultimate_invert', 'rank_shift', 'ace_trade', 'double_chance', 'fate_reforge', 'twin_forge', 'clean_sweep', 'copy_master', 'hand_shield', 'tempo_steal', 'xray_eye', 'card_upgrade']);
     State.seats.forEach(s => {
       if (!s.isHuman && !s.augment) {
         const pool = State.difficulty === 'easy'
@@ -6688,7 +7318,10 @@
 
   function applyAugmentInit(seat) {
     if (!seat.augment) return;
-    seat.augUsesLeft = (seat.augment.type === 'active' && State.event?.id === 'aug_resonance') ? 2 : 1;
+    const echoBonus = (!State.activePuzzleId && State.houseRules?.echoSkill) ? 1 : 0;
+    seat.augUsesLeft = seat.augment.type === 'active'
+      ? ((State.event?.id === 'aug_resonance' ? 2 : 1) + echoBonus)
+      : 1;
     seat.synergy = getSynergy(State.event?.id, seat.augment);
     if (seat.synergy && seat.isHuman) {
       showComboBanner(`联动：${seat.synergy.name}!`);
@@ -6909,7 +7542,7 @@
     if (bSeatIdx >= 0) spawnFlyingChips('#pot-chip-anchor', `[data-chip-anchor="seat-${bSeatIdx}"]`, finalAmt);
     if (isAugPassive) seat.augFlashTs = Date.now();
     if (seat.isHuman) {
-      AudioFX.coin();
+      AudioFX.bonusChime(finalAmt);
       showToast(`✨ ${reason}：+${finalAmt} 筹码`);
       spawnChipFloat(`🪙 +${finalAmt} · ${reason}`);
       if (isAugPassive || reason.startsWith('联动')) {
@@ -6927,13 +7560,14 @@
     State.roundHighlights.push(`第 ${Math.max(1, State.turnCounter)} 手 · ${text}`);
   }
 
-  function recordPlayLog(actor, action, detail = '', kind = 'play') {
+  function recordPlayLog(actor, action, detail = '', kind = 'play', meta = null) {
     State.roundPlayLog.push({
       step: State.roundPlayLog.length + 1,
       actor,
       action,
       detail,
-      kind
+      kind,
+      meta: meta || null
     });
     if (State.roundPlayLog.length > 60) State.roundPlayLog.shift();
   }
@@ -6955,9 +7589,19 @@
       };
     }
 
+    // v6.5 Track hand-turn delta before/after play for per-step efficiency review
+    const turnsBeforePlay = AIEngine.estimateTurns(seat.hand).turns;
+
     // Remove played cards from hand
     const playIds = new Set(cards.filter(c => !c.isCopy).map(c => c.id));
     seat.hand = seat.hand.filter(c => !playIds.has(c.id));
+    const turnsAfterPlay = seat.hand.length === 0 ? 0 : AIEngine.estimateTurns(seat.hand).turns;
+    const turnDelta = turnsBeforePlay - turnsAfterPlay;
+    if (seat.taskStats) {
+      if (turnDelta >= 1) seat.taskStats.turnDropPlays = (seat.taskStats.turnDropPlays || 0) + 1;
+      const isComboPat = pat.type !== 'single' && pat.type !== 'pair';
+      if (isComboPat) seat.taskStats.comboCardsPlayed = (seat.taskStats.comboCardsPlayed || 0) + cards.length;
+    }
     State.selectedIds.clear();
     State.hintIndex = 0;
 
@@ -6972,17 +7616,34 @@
     State.passCount = 0;
     seat.lastActionText = `${pat.label}${isCopyBonus ? ' (复制)' : ''}`;
     const cardSummary = cards.map(c => rankLabel(c.rank)).join(' ');
-    recordPlayLog(seat.name, `${pat.label}${isCopyBonus ? '(复制)' : ''}`, cardSummary, 'play');
+    const effBadge = seat.hand.length === 0 ? '🔥 绝杀'
+      : ((pat.type === 'bomb' || pat.type === 'rocket') ? '💣 炸弹抢权'
+      : (turnDelta >= 2 ? `⚡ 压缩${turnDelta}轮`
+      : (turnDelta === 1 ? '⚡ 缩减1轮'
+      : (isSuppress ? '🛡️ 压制' : ''))));
+    recordPlayLog(seat.name, `${pat.label}${isCopyBonus ? '(复制)' : ''}`, cardSummary, 'play', {
+      isHuman: !!seat.isHuman,
+      isBomb: pat.type === 'bomb' || pat.type === 'rocket',
+      turnDelta,
+      cardsCount: cards.length,
+      effBadge
+    });
 
     const line = getCalloutLine(seat, pat, isSuppress, false);
-    const bStyle = (pat.type === 'bomb' || pat.type === 'rocket') ? 'bomb' : (isCopyBonus ? 'aug' : '');
+    const bStyle = (pat.type === 'bomb' || pat.type === 'rocket') ? 'bomb'
+      : (isCopyBonus ? 'aug'
+      : (pat.type.startsWith('plane') ? 'plane'
+      : ((pat.type === 'straight' || pat.type === 'double_straight') ? 'straight'
+      : (isSuppress ? 'suppress' : ''))));
     seat.bubble = { text: line, style: bStyle, ts: Date.now() };
     AudioFX.speakPlay(pat, isSuppress, seatIdx, seat.hand.length);
     if (seat.hand.length === 1 || seat.hand.length === 2) {
       AudioFX.warnBell();
     }
 
-    // Audio & VFX
+    // Audio & VFX (v6.4 Layered Audio + Diamond Sparks + Canvas Float Callouts)
+    const fxCx = window.innerWidth / 2;
+    const fxCy = window.innerHeight * 0.45;
     if (pat.type === 'bomb' || pat.type === 'rocket') {
       State.roundBombsCount = (State.roundBombsCount || 0) + 1;
       triggerBombFX(pat.type === 'rocket' ? '王炸!' : (State.roundBombsCount >= 2 ? `连环炸弹 ×${State.roundBombsCount}!` : '炸弹!'));
@@ -6991,16 +7652,32 @@
       showComboBanner(pat.label + '!');
       VFX.aura('#0ea5e9');
       VFX.sweepTrail('#38bdf8', 30);
+      VFX.sparks(fxCx, fxCy, '#7dd3fc', 20);
+      VFX.floatText(`✈️ ${pat.label}!`, fxCx, fxCy - 52, '#bae6fd', 24);
       shakeTable();
     } else if (pat.type === 'straight' || pat.type === 'double_straight') {
       AudioFX.straight();
       showComboBanner(pat.label + '!');
       VFX.aura('#d99714');
       VFX.sweepTrail('#f3c85c', 24);
+      VFX.sparks(fxCx, fxCy, '#fde68a', 16);
+      VFX.floatText(`⚡ ${pat.label}!`, fxCx, fxCy - 46, '#fde68a', 22);
     } else {
       AudioFX.play(cards.length, pat.type);
-      if (cards.length >= 2 || isSuppress) {
-        VFX.playRipple(window.innerWidth / 2, window.innerHeight * 0.45, isSuppress ? '#38bdf8' : '#f3c85c');
+      if (pat.type === 'four_two') {
+        VFX.ring(fxCx, fxCy, '#f59e0b', 160, 3.8);
+        VFX.sparks(fxCx, fxCy, '#fcd34d', 16);
+        VFX.floatText(`🔥 ${pat.label}!`, fxCx, fxCy - 44, '#fde68a', 21);
+        shakeTable();
+      } else if (pat.type === 'triple_one' || pat.type === 'triple_pair' || pat.type === 'triple') {
+        VFX.playRipple(fxCx, fxCy, isSuppress ? '#38bdf8' : '#f59e0b');
+        VFX.sparks(fxCx, fxCy, isSuppress ? '#7dd3fc' : '#fde68a', 10);
+      } else if (cards.length >= 2 || isSuppress) {
+        VFX.playRipple(fxCx, fxCy, isSuppress ? '#38bdf8' : '#f3c85c');
+      }
+      if (isSuppress) {
+        AudioFX.suppress();
+        VFX.floatText('压制!', fxCx, fxCy - 68, '#7dd3fc', 19);
       }
     }
 
@@ -7013,6 +7690,12 @@
     if (cards.length > seat.taskStats.maxSinglePlay) seat.taskStats.maxSinglePlay = cards.length;
     if (pat.main >= 12) seat.taskStats.highPlays++;
     if (cards.length >= 5) seat.taskStats.bigComboPlays++;
+    if (pat.type === 'triple' || pat.type === 'triple_one' || pat.type === 'triple_pair' || pat.type.startsWith('plane')) {
+      seat.taskStats.tripleFamilyPlays = (seat.taskStats.tripleFamilyPlays || 0) + 1;
+    }
+    if (isSuppress && cards.length >= 2) {
+      seat.taskStats.multiCardSuppress = (seat.taskStats.multiCardSuppress || 0) + 1;
+    }
     if (seat.augment?.id === 'tailwind_combo' && seat.taskStats.lastPlayType && seat.taskStats.lastPlayType !== pat.type && seat.taskStats.tailwindCount < 3) {
       seat.taskStats.tailwindCount++;
       seat.taskStats.augTriggered = true;
@@ -7058,6 +7741,29 @@
           VFX.augBurst('#f59e0b');
         }
       }
+    }
+    // v6.4 Event: single_duel & Augment: single_sniper (+ Synergy: lone_wolf)
+    if (pat.type === 'single') {
+      if (isSuppress) seat.taskStats.singleSuppressCount = (seat.taskStats.singleSuppressCount || 0) + 1;
+      if (pat.main >= 10 && State.event.id === 'single_duel' && (seat.taskStats.singleDuelPaid || 0) < 3) {
+        seat.taskStats.singleDuelPaid = (seat.taskStats.singleDuelPaid || 0) + 1;
+        addBonus(seat, 5, '单骑闯关');
+      }
+      if (isSuppress && seat.augment?.id === 'single_sniper' && (seat.taskStats.singleSniperPaid || 0) < 4) {
+        seat.taskStats.singleSniperPaid = (seat.taskStats.singleSniperPaid || 0) + 1;
+        seat.taskStats.augTriggered = true;
+        const isHighSnipe = pat.main >= 11;
+        addBonus(seat, isHighSnipe ? 10 : 6, isHighSnipe ? '孤胆狙击·精准狙杀' : '孤胆狙击', true);
+        if (seat.synergy?.id === 'lone_wolf') {
+          addBonus(seat, 5, '联动·孤胆枪王');
+          if (typeof VFX !== 'undefined' && VFX.sparks) VFX.sparks('#14b8a6', 18);
+        }
+      }
+    }
+    // v6.4 Synergy: midas_touch afterglow when playing an upgraded Ace
+    if (seat.synergy?.id === 'midas_touch' && cards.some(c => c.isMidas)) {
+      addBonus(seat, 8, '联动·炼金余晖');
+      if (typeof VFX !== 'undefined' && VFX.sparks) VFX.sparks('#fbbf24', 20);
     }
     // v5.7 Event: opening_gale & Synergy: gale_breaker follow-up suppress bonus
     if (isSuppress && cards.length >= 2 && State.event.id === 'opening_gale' && (seat.taskStats.openingGalePaid || 0) < 3) {
@@ -7243,7 +7949,11 @@
       State.invertedThisTrick = false;
       State.turnIdx = winnerIdx;
       State.seats.forEach(s => { if (s !== State.seats[winnerIdx]) s.lastActionText = ''; });
+      AudioFX.leadClear();
       showToast(`牌权回到 ${State.seats[winnerIdx].name}`);
+      if (State.seats[winnerIdx]?.isHuman) {
+        VFX.floatText('自由领出', window.innerWidth / 2, window.innerHeight * 0.42, '#a7f3d0', 18);
+      }
       handleTurnTransition();
       return;
     }
@@ -7299,6 +8009,15 @@
     seat.augUsed = seat.augUsesLeft <= 0;
     seat.augFlashTs = Date.now();
     seat.taskStats.augTriggered = true;
+    // v6.4 Global Event: bounty_mirror (金库共振)
+    if (State.event?.id === 'bounty_mirror' && (seat.taskStats.bountyMirrorPaid || 0) < 2) {
+      seat.taskStats.bountyMirrorPaid = (seat.taskStats.bountyMirrorPaid || 0) + 1;
+      addBonus(seat, 10, '金库共振');
+      if (typeof VFX !== 'undefined') {
+        if (VFX.playRipple) VFX.playRipple('#f59e0b', 1.15);
+        if (VFX.sparks) VFX.sparks('#fbbf24', 16);
+      }
+    }
   }
 
   function validateActiveAugment(seat, selIdSet) {
@@ -7320,6 +8039,10 @@
       if (!baseCard || baseCard.rank >= 16) return '大小王不可克隆，请选择 3～2 的普通牌';
     } else if (aug.id === 'fate_reforge') {
       if (selIds.length < 1 || selIds.length > 2) return '请先选中 1～2 张想要重铸的手牌';
+    } else if (aug.id === 'card_upgrade') {
+      if (selIds.length !== 1) return '请先选中 1 张 3～K 的手牌进行点石成金';
+      const card = seat.hand.find(c => c.id === selIds[0]);
+      if (!card || card.rank > 13) return '只能将点数 3～K 的手牌炼化为王牌 A';
     } else if (aug.id === 'rank_shift') {
       if (selIds.length !== 1) return '请先选中 1 张 3～K 的手牌进行点数跃迁';
       const card = seat.hand.find(c => c.id === selIds[0]);
@@ -7519,6 +8242,33 @@
       return { ok: true, msg };
     }
 
+    if (aug.id === 'card_upgrade') {
+      if (State.selectedIds.size !== 1) { showToast('请先选中 1 张 3～K 的手牌进行点石成金'); return; }
+      const selId = [...State.selectedIds][0];
+      const card = seat.hand.find(c => c.id === selId);
+      if (!card || card.rank > 13) { showToast('只能将点数 3～K 的手牌炼化为王牌 A'); return; }
+      const oldLbl = rankLabel(card.rank);
+      card.rank = 14;
+      card.isMidas = true;
+      seat.hand = CardEngine.sortHand(seat.hand, State.sortMode);
+      State.selectedIds.clear();
+      consumeActiveAug(seat);
+      const isMidas = seat.synergy?.id === 'midas_touch';
+      addBonus(seat, isMidas ? 16 : 6, isMidas ? '联动·黄金炼金' : '点石成金');
+      AudioFX.augment();
+      VFX.aura('#f59e0b');
+      if (VFX.sparks) VFX.sparks('#fbbf24', 24);
+      seat.bubble = { text: `点石成金！${oldLbl} → A！`, style: 'aug', ts: Date.now() };
+      recordHighlight(`🪙 ${seat.name} 发动「点石成金」将 ${oldLbl} 炼化为王牌 A`);
+      recordPlayLog(seat.name, '⚡ 发动点石成金', `${oldLbl} 炼化为王牌 A`, 'skill');
+      const msg = isMidas
+        ? `🪙 联动【黄金炼金】！${card.suit}${oldLbl} 炼化为王牌 A 并获 +16 筹码（打出该 A 再奖 +8）！`
+        : `🪙 点石成金成功：${card.suit}${oldLbl} 炼化为王牌 ${card.suit}A（+6 筹码）！`;
+      if (fromRemote !== true) showToast(msg);
+      render();
+      return { ok: true, msg };
+    }
+
     if (aug.id === 'rank_shift') {
       if (State.selectedIds.size !== 1) { showToast('请先选中 1 张 3～K 的手牌进行点数跃迁'); return; }
       const selId = [...State.selectedIds][0];
@@ -7688,6 +8438,8 @@
       case 'zero_pass_win': return isWinner && st.passCount === 0;
       case 'high_pressure': return st.highPlays >= 3;
       case 'combo_master': return st.bigComboPlays >= 2;
+      case 'triple_storm': return (st.tripleFamilyPlays || 0) >= 2;
+      case 'tempo_master': return (st.multiCardSuppress || 0) >= 3;
       default: return false;
     }
   }
@@ -7709,9 +8461,10 @@
       losers.push(1 - winnerIdx);
     }
 
-    // Transfer base bets (doubleStakes x2; openHand adds +10 high-stakes bonus)
+    // Transfer base bets (doubleStakes x2; openHand +10; allInBounty +5)
     const openBonus = (!State.activePuzzleId && State.houseRules.openHand) ? 10 : 0;
-    const baseBet = ((!State.activePuzzleId && State.houseRules.doubleStakes) ? State.effectiveBet * 2 : State.effectiveBet) + openBonus;
+    const bountyAnte = (!State.activePuzzleId && State.houseRules.allInBounty) ? 5 : 0;
+    const baseBet = ((!State.activePuzzleId && State.houseRules.doubleStakes) ? State.effectiveBet * 2 : State.effectiveBet) + openBonus + bountyAnte;
     let totalTransfer = 0;
     losers.forEach(li => {
       const lSeat = State.seats[li];
@@ -7765,15 +8518,17 @@
       }
     });
 
-    // Secret task settlement
+    // Secret task settlement (allInBounty doubles reward)
+    const bountyMult = (!State.activePuzzleId && State.houseRules.allInBounty) ? 2 : 1;
     const taskResults = State.seats.map((s, i) => {
       const isW = winners.includes(i);
       const ok = evalTask(s, isW, winPat, winCardsLen);
+      const effReward = s.task.reward * bountyMult;
       if (ok) {
-        s.chips += s.task.reward;
-        breakdown.push({ label: `秘密任务「${s.task.name}」(${s.name})`, val: `+${s.task.reward}` });
+        s.chips += effReward;
+        breakdown.push({ label: `秘密任务「${s.task.name}」(${s.name})${bountyMult > 1 ? '·悬赏翻倍' : ''}`, val: `+${effReward}` });
       }
-      return { seatName: s.name, taskName: s.task.name, reward: s.task.reward, ok };
+      return { seatName: s.name, taskName: s.task.name, reward: effReward, ok };
     });
 
     const p0Won = winners.includes(0);
@@ -7842,6 +8597,14 @@
     } else {
       rpGain = 5;
     }
+    if (!State.activePuzzleId && State.houseRules.allInBounty && taskResults[0]?.ok) {
+      rpGain += 15;
+      breakdown.push({ label: '💰 悬赏翻倍赛季加奖', val: '+15 RP' });
+    }
+    if (!State.activePuzzleId && State.houseRules.echoSkill && p0Won) {
+      rpGain += 10;
+      breakdown.push({ label: '🔁 双重充能赛季加奖', val: '+10 RP' });
+    }
     if (grade === 'S') {
       rpGain += 15;
       unlockAchievement('grade_s');
@@ -7857,7 +8620,7 @@
     if ((State.stats.clearedPuzzles || []).length >= ENDGAME_PUZZLES.length) unlockAchievement('puzzle_all');
     if (Object.keys(State.stats.dailyCleared || {}).length >= 1) unlockAchievement('daily_win');
     if (Object.keys(State.stats.augPicks || {}).filter(k => (State.stats.augPicks[k] || 0) > 0).length >= 10) unlockAchievement('codex_10');
-    if (p0Won && !State.activePuzzleId && !State.dailyChallengeDate && (State.houseRules.doubleStakes || State.houseRules.legendAugsOnly || State.houseRules.noBombs || State.houseRules.turboMode || State.houseRules.openHand)) unlockAchievement('house_rule_win');
+    if (p0Won && !State.activePuzzleId && !State.dailyChallengeDate && (State.houseRules.doubleStakes || State.houseRules.legendAugsOnly || State.houseRules.noBombs || State.houseRules.turboMode || State.houseRules.openHand || State.houseRules.allInBounty || State.houseRules.echoSkill)) unlockAchievement('house_rule_win');
     if (p0Won && p0St.passCount === 0) unlockAchievement('zero_pass_ach');
     if (p0Won && p0St.initialTurns && (p0St.initialTurns - p0St.playsCount) >= 2) unlockAchievement('turn_compressor');
     if (p0Won && (p0.augment?.id === 'clean_sweep' || p0.synergy?.id === 'phantom_purge' || p0.synergy?.id === 'emperor_reign')) unlockAchievement('clean_sweep_win');
@@ -7865,6 +8628,20 @@
     if (p0Won && (p0.augment?.id === 'hand_shield' || p0.synergy?.id === 'iron_fortress')) unlockAchievement('iron_wall');
     if (p0Won && (((p0St.playTypeCounts?.pair || 0) + (p0St.playTypeCounts?.double_straight || 0)) >= 3)) unlockAchievement('pair_tycoon');
     if (p0Won && !State.activePuzzleId && State.mode === 'classic3') unlockAchievement('classic3_team');
+    if (p0Won && (p0.synergy?.id === 'triple_thunder' || (p0St.tripleFamilyPlays || 0) >= 2)) unlockAchievement('triple_thunder_ach');
+    if (p0Won && ((p0.augment?.id === 'tempo_steal' && (p0.augUsed || p0St.augTriggered)) || p0.synergy?.id === 'gale_breaker')) unlockAchievement('gale_breaker_ach');
+    const effScoreVal = (() => {
+      const initT = p0St.initialTurns || Math.max(1, p0St.playsCount);
+      const turnRatio = initT / Math.max(1, p0St.playsCount);
+      const avgNum = parseFloat(avgCards) || 1;
+      const passPenalty = totalActs > 0 ? (p0St.passCount / totalActs) * 18 : 0;
+      return Math.round(Math.min(100, Math.max(35, 58 + (turnRatio - 1) * 32 + (avgNum - 1.5) * 10 - passPenalty + (p0Won ? 8 : 0))));
+    })();
+    if (p0Won && effScoreVal >= 85) unlockAchievement('eff_master');
+    if (p0Won && (p0.synergy?.id === 'lone_wolf' || (p0St.singleSuppressCount || 0) >= 3)) unlockAchievement('lone_wolf_ach');
+    if (p0Won && ((p0.augment?.id === 'card_upgrade' && (p0.augUsed || p0St.augTriggered)) || p0.synergy?.id === 'midas_touch')) unlockAchievement('midas_touch_ach');
+    const comboShareVal = p0St.cardsPlayed > 0 ? Math.round(((p0St.comboCardsPlayed || 0) / p0St.cardsPlayed) * 100) : 0;
+    if (p0Won && comboShareVal >= 70) unlockAchievement('combo_artist');
     if (!Array.isArray(State.stats.matchHistory)) State.stats.matchHistory = [];
     const modeTag = State.activePuzzleId ? '残局闯关' : (State.dailyChallengeDate ? '每日挑战' : (State.mode === 'classic3' ? '三人斗地主' : '双人强化'));
     State.stats.matchHistory.unshift({
@@ -7924,6 +8701,22 @@
             .sort((a, b) => b[1] - a[1])
             .map(([k, n]) => `${map[k] || k}×${n}`);
         })(),
+        efficiencyScore: effScoreVal,
+        comboShare: p0St.cardsPlayed > 0 ? Math.round(((p0St.comboCardsPlayed || 0) / p0St.cardsPlayed) * 100) : 0,
+        turnDropPlays: p0St.turnDropPlays || 0,
+        timelineEntries: (State.roundPlayLog || []).slice(-24),
+        aiTacticSummary: (() => {
+          const aiSeats = State.seats.filter(st => !st.isHuman);
+          if (aiSeats.length === 0) return null;
+          const t = State.aiTactics || {};
+          const tags = [];
+          if (t.topLockCount > 0) tags.push(`🧠 控顶锁节奏×${t.topLockCount}`);
+          if (t.antiLowDefCount > 0) tags.push(`🛡️ 报单防线×${t.antiLowDefCount}`);
+          if (t.activeAugCount > 0) tags.push(`⚡ 主动强化×${t.activeAugCount}`);
+          if (t.bombSaveCount > 0) tags.push(`💣 隐忍保炸×${t.bombSaveCount}`);
+          const names = aiSeats.map(s => `${s.name}(${s.persona?.name || '均衡'})`).join(' / ');
+          return { names, tags };
+        })(),
         turnEfficiencyText: (() => {
           const initT = p0St.initialTurns || Math.max(1, p0St.playsCount);
           const diff = initT - p0St.playsCount;
@@ -7960,7 +8753,15 @@
           if (p0Won) {
             return `稳健拿下本局！若想冲刺 S 级复盘评级，可尝试兼顾秘密悬赏目标，或在领出回合保留更长的组合牌型收尾。`;
           }
-          return `本局攻防有来有回（压制占比 ${suppressRate}%），下局选卡时可优先留意带有金色「✦ 联动」标记的强化卡以放大筹码收益。`;
+          const aiTopLocks = State.aiTactics?.topLockCount || 0;
+          const comboPct = p0St.cardsPlayed > 0 ? Math.round(((p0St.comboCardsPlayed || 0) / p0St.cardsPlayed) * 100) : 0;
+          if (!p0Won && aiTopLocks > 0) {
+            return `对手本局触发了 ${aiTopLocks} 次「顶牌锁胜」强控收尾；中后期可留意记牌器剩余顶牌与顺子断张，保留高牌或主动技能打断对手连击。`;
+          }
+          if (comboPct >= 55) {
+            return `组合牌型转化率高达 ${comboPct}%，顺子/连对/三带拆合非常流畅；下局选卡时可优先配合金色「✦ 联动」强化进一步放大筹码优势。`;
+          }
+          return `本局攻防有来有回（压制占比 ${suppressRate}% · 组合牌占比 ${comboPct}%），下局选卡时可优先留意带有金色「✦ 联动」标记的强化卡以放大筹码收益。`;
         })()
       }
     };
@@ -8191,6 +8992,18 @@
     if (prevPatNow && synId === 'gale_breaker' && seat.taskStats?.galeActive) {
       total += scale(4, false);
     }
+    if (pat.type === 'single') {
+      if (pat.main >= 10 && evId === 'single_duel' && (seat.taskStats?.singleDuelPaid || 0) < 3) {
+        total += scale(5, false);
+      }
+      if (prevPatNow && augId === 'single_sniper' && (seat.taskStats?.singleSniperPaid || 0) < 4) {
+        total += scale(pat.main >= 11 ? 10 : 6, true);
+        if (synId === 'lone_wolf') total += scale(5, false);
+      }
+    }
+    if (synId === 'midas_touch' && seat.hand && State.selectedIds && seat.hand.some(c => State.selectedIds.has(c.id) && c.isMidas)) {
+      total += scale(8, false);
+    }
     if (augId === 'chip_reaper' && (pat.len || 0) >= 4) total += scale(8, true);
     return total;
   }
@@ -8217,8 +9030,13 @@
       const estBonus = estimatePlayBonus(humanSeat, pat);
       const isBomb = pat.type === 'bomb' || pat.type === 'rocket';
       const isCombo = pat.type === 'straight' || pat.type === 'double_straight' || pat.type.startsWith('plane');
-      const cls = isBomb ? 'valid valid-bomb' : (isCombo ? 'valid valid-combo' : 'valid');
-      const prefix = isBomb ? '💥' : (isCombo ? '✨' : '✓');
+      const isSuppressPlay = !!prevPat && !isBomb && !isCombo;
+      const cls = [
+        'valid',
+        isBomb ? 'valid-bomb' : (isCombo ? 'valid-combo' : (isSuppressPlay ? 'valid-suppress' : '')),
+        estBonus > 0 ? 'valid-bonus' : ''
+      ].filter(Boolean).join(' ');
+      const prefix = isBomb ? '💥' : (isCombo ? '✨' : (isSuppressPlay ? '⚡ 压制·' : '✓'));
       const bonusTxt = estBonus > 0 ? ` · +${estBonus}🪙` : '';
       return { cls, text: `${prefix} ${pat.label}${bonusTxt}`, canPlayNow: true, patLabel: pat.label };
     }
@@ -8248,7 +9066,7 @@
     }
   }
 
-  function renderCardHTML(card, { played = false, selected = false, wildRank = null, overlap = 0, dealIdx = -1, inBomb = false, playIdx = -1, fromDir = '' } = {}) {
+  function renderCardHTML(card, { played = false, selected = false, wildRank = null, overlap = 0, dealIdx = -1, inBomb = false, playIdx = -1, fromDir = '', fanRot = 0, fanY = 0 } = {}) {
     const isWild = wildRank && card.rank === wildRank;
     const suitCls = card.suit === '♣' ? 'suit-club' : (card.suit === '♦' ? 'suit-diamond' : '');
     const cls = [
@@ -8258,7 +9076,7 @@
       card.rank === 16 ? 'joker-small' : '',
       card.rank === 17 ? 'joker-big' : '',
       isWild ? 'wild' : '',
-      played ? 'played' : '',
+      played ? 'played land-pop' : '',
       (played && fromDir) ? `from-${fromDir}` : '',
       selected ? 'selected' : '',
       inBomb ? 'in-bomb' : '',
@@ -8266,6 +9084,8 @@
     ].filter(Boolean).join(' ');
     const styles = [];
     if (!played && overlap) styles.push(`margin-left:${overlap}px`);
+    if (!played && fanRot) styles.push(`--fan-rot:${fanRot.toFixed(2)}deg`);
+    if (!played && fanY) styles.push(`--fan-y:${fanY.toFixed(1)}px`);
     if (dealIdx >= 0) styles.push(`animation-delay:${Math.min(dealIdx * 24, 420)}ms`);
     else if (played && playIdx >= 0) styles.push(`animation-delay:${Math.min(playIdx * 24, 240)}ms`);
     const style = styles.length ? `style="${styles.join(';')}"` : '';
@@ -8334,12 +9154,64 @@
     return { vw, vh, saiX: Math.min(140, Math.max(0, Math.round(saiX))) };
   }
 
+  // v6.8 Smart Swipe Release Pattern Snap: cleans accidental duplicate cards inside a multi-card swipe into a valid straight/double-straight/triple/bomb
+  function snapSwipeToPattern(rawCards, prevPat, ctx) {
+    if (!Array.isArray(rawCards) || rawCards.length < 3 || rawCards.length > 14) return null;
+    const allow54 = State.mode === 'classic3';
+    const rawPat = CardEngine.analyze(rawCards, { allow54, targetPattern: prevPat });
+    if (rawPat && CardEngine.canBeat(rawPat, prevPat, ctx)) return null; // Already valid & playable
+    const byRank = new Map();
+    rawCards.forEach(c => {
+      if (!byRank.has(c.rank)) byRank.set(c.rank, []);
+      byRank.get(c.rank).push(c);
+    });
+    const uniqueRanks = [...byRank.keys()].sort((a, b) => a - b);
+    const candidates = [];
+    // 1. Candidate Straight (one card per consecutive rank <= 14)
+    const strRanks = uniqueRanks.filter(r => r <= 14);
+    for (let i = 0; i < strRanks.length; i++) {
+      const run = [strRanks[i]];
+      for (let j = i + 1; j < strRanks.length && strRanks[j] === run[run.length - 1] + 1; j++) run.push(strRanks[j]);
+      if (run.length >= 5) {
+        const subset = run.map(r => byRank.get(r)[0]);
+        const p = CardEngine.analyze(subset, { allow54, targetPattern: prevPat });
+        if (p && CardEngine.canBeat(p, prevPat, ctx)) candidates.push({ cards: subset, pat: p, coverage: run.length / uniqueRanks.length });
+      }
+    }
+    // 2. Candidate Double Straight (two cards per consecutive rank <= 14)
+    const pairRanks = uniqueRanks.filter(r => r <= 14 && byRank.get(r).length >= 2);
+    for (let i = 0; i < pairRanks.length; i++) {
+      const run = [pairRanks[i]];
+      for (let j = i + 1; j < pairRanks.length && pairRanks[j] === run[run.length - 1] + 1; j++) run.push(pairRanks[j]);
+      if (run.length >= 3) {
+        const subset = run.flatMap(r => byRank.get(r).slice(0, 2));
+        const p = CardEngine.analyze(subset, { allow54, targetPattern: prevPat });
+        if (p && CardEngine.canBeat(p, prevPat, ctx)) candidates.push({ cards: subset, pat: p, coverage: run.length / uniqueRanks.length });
+      }
+    }
+    // 3. Candidate Bomb (4-of-a-kind inside swipe)
+    for (const r of uniqueRanks) {
+      if (byRank.get(r).length === 4) {
+        const subset = byRank.get(r).slice(0, 4);
+        const p = CardEngine.analyze(subset, { allow54, targetPattern: prevPat });
+        if (p && CardEngine.canBeat(p, prevPat, ctx)) candidates.push({ cards: subset, pat: p, coverage: 4 / rawCards.length });
+      }
+    }
+    if (!candidates.length) return null;
+    candidates.sort((a, b) => (b.cards.length - a.cards.length) || (b.coverage - a.coverage));
+    const best = candidates[0];
+    if (best.coverage < 0.6) return null;
+    return best;
+  }
+
   function computeHandLayout(handLen, vw, vh, safeInsetX = 0) {
-    const safeVw = Math.max(320, Number(vw) || 800);
+    const safeVw = Math.max(300, Number(vw) || 800);
     const safeVh = Math.max(280, Number(vh) || 720);
     const isLandscapePhone = safeVh <= 560 && safeVw > safeVh;
     const isPhone = safeVw <= 560 && !isLandscapePhone;
+    const isUltraNarrow = safeVw <= 355 && !isLandscapePhone;
     const isSplit = safeVw <= 760 && !isLandscapePhone;
+    const useTwoRows = isPhone && handLen >= 13 && safeVh >= 540;
     let cardW;
     if (isLandscapePhone) {
       if (safeVh <= 355) cardW = 54;
@@ -8347,18 +9219,25 @@
       else if (safeVh <= 415) cardW = 68;
       else if (safeVh <= 460) cardW = 72;
       else cardW = 76;
+    } else if (useTwoRows) {
+      cardW = isUltraNarrow ? 54 : (safeVw <= 390 ? 58 : 62);
+    } else if (isUltraNarrow) {
+      cardW = 58;
     } else {
       cardW = isPhone ? 64 : (isSplit ? 74 : 86);
     }
     const cardH = Math.round(cardW * 1.42);
-    const baseSidePad = isLandscapePhone ? 40 : (isPhone ? 16 : (isSplit ? 28 : 64));
+    const baseSidePad = isLandscapePhone ? 40 : (isUltraNarrow ? 12 : (isPhone ? 16 : (isSplit ? 28 : 64)));
     const sidePad = baseSidePad + Math.max(0, Number(safeInsetX) || 0);
-    const maxW = Math.min(Math.max(260, safeVw - sidePad), 1140);
-    if (handLen <= 1) return { cardW, cardH, step: cardW, overlap: 0 };
-    const maxStep = isLandscapePhone ? Math.round(cardW * 0.62) : (isPhone ? 36 : (isSplit ? 44 : 52));
-    const fitStep = Math.floor((maxW - cardW) / (handLen - 1));
-    const step = Math.max(16, Math.min(maxStep, fitStep));
-    return { cardW, cardH, step, overlap: step - cardW };
+    const maxW = Math.min(Math.max(250, safeVw - sidePad), 1140);
+    const fanMaxDeg = (!useTwoRows && !isPhone && !isLandscapePhone && handLen >= 5) ? Math.min(3.8, 0.28 * handLen) : 0;
+    if (handLen <= 1) return { cardW, cardH, step: cardW, overlap: 0, rows: 1, rowSplit: handLen, fanMaxDeg: 0 };
+    const rowSplit = useTwoRows ? Math.ceil(handLen / 2) : handLen;
+    const rowMaxLen = useTwoRows ? Math.max(rowSplit, handLen - rowSplit) : handLen;
+    const maxStep = isLandscapePhone ? Math.round(cardW * 0.62) : (isPhone ? (useTwoRows ? 34 : 36) : (isSplit ? 44 : 52));
+    const fitStep = rowMaxLen > 1 ? Math.floor((maxW - cardW) / (rowMaxLen - 1)) : cardW;
+    const step = Math.max(isUltraNarrow ? 15 : 16, Math.min(maxStep, fitStep));
+    return { cardW, cardH, step, overlap: step - cardW, rows: useTwoRows ? 2 : 1, rowSplit, fanMaxDeg };
   }
 
   function renderSparklineSVG(values) {
@@ -8395,20 +9274,30 @@
             <stop offset="100%" stop-color="${strokeCol}" stop-opacity="0.02" />
           </linearGradient>
         </defs>
-        <line x1="${padX}" y1="${baseY}" x2="${w - padX}" y2="${baseY}" stroke="rgba(90,99,122,0.32)" stroke-dasharray="4 4" stroke-width="1" />
+        <line x1="${padX}" y1="${baseY}" x2="${w - padX}" y2="${baseY}" stroke="rgba(90,99,122,0.34)" stroke-dasharray="4 4" stroke-width="1" />
+        <text x="${padX + 2}" y="${Math.max(10, Number(baseY) - 3).toFixed(1)}" font-size="7.5" font-weight="700" fill="rgba(100,116,139,0.75)">基准 ${baseChip}</text>
         <line id="spark-crosshair" x1="${last.x.toFixed(1)}" y1="${padTop - 4}" x2="${last.x.toFixed(1)}" y2="${h - padBot + 2}" stroke="${strokeCol}" stroke-opacity="0.45" stroke-dasharray="3 3" stroke-width="1.2" />
+        <line id="spark-crosshair-y" x1="${padX}" y1="${last.y.toFixed(1)}" x2="${w - padX}" y2="${last.y.toFixed(1)}" stroke="${strokeCol}" stroke-opacity="0.28" stroke-dasharray="2 3" stroke-width="1" />
         ${areaPts ? `<polygon fill="url(#chipAreaGrad)" points="${areaPts}" />` : ''}
         <polyline fill="none" stroke="${strokeCol}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
-        ${coords.length > 1 ? `<text x="${Math.min(w - 34, Math.max(24, peak.x)).toFixed(1)}" y="${Math.max(11, peak.y - 6).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${strokeCol}">MAX ${peak.v}</text>` : ''}
-        ${coords.length > 2 && trough.v < peak.v ? `<text x="${Math.min(w - 34, Math.max(24, trough.x)).toFixed(1)}" y="${Math.min(h - 2, trough.y + 11).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#64748b">MIN ${trough.v}</text>` : ''}
-        <circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="8" fill="${strokeCol}" opacity="0.18" />
+        ${coords.length > 1 ? `<text x="${Math.min(w - 34, Math.max(24, peak.x)).toFixed(1)}" y="${Math.max(10, peak.y - 6).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="800" fill="${strokeCol}">MAX ${peak.v}</text>` : ''}
+        ${coords.length > 2 && trough.v < peak.v ? `<text x="${Math.min(w - 34, Math.max(24, trough.x)).toFixed(1)}" y="${Math.min(h - 2, trough.y + 10).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#64748b">MIN ${trough.v}</text>` : ''}
+        <circle id="spark-halo" cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="8" fill="${strokeCol}" opacity="0.18" />
         ${coords.map((c, idx) => {
           const sign = c.diff > 0 ? `+${c.diff}` : `${c.diff}`;
           const netSign = c.net >= 0 ? `+${c.net}` : `${c.net}`;
           const lbl = c.i === 0 ? `初始：${c.v} 筹码` : `第 ${c.i} 局：${c.v} 筹码 (本局${sign} / 净${netSign})`;
+          const shortTip = c.i === 0 ? `初始 ${c.v} 筹码` : `R${c.i} · ${c.v} 筹码`;
+          const subTip = c.i === 0 ? '基准起点' : `本局 ${sign} · 净 ${netSign}`;
           const isLast = idx === coords.length - 1;
-          return `<circle class="spark-dot ${isLast ? 'active' : ''}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isLast ? '5' : '4.2'}" fill="${isLast ? strokeCol : '#0b74b8'}" stroke="#fff" stroke-width="1.5" data-spark-x="${c.x.toFixed(1)}" data-spark-label="${lbl}"><title>${lbl}</title></circle>`;
+          const dotFill = isLast ? strokeCol : (c.i === 0 ? '#0b74b8' : (c.diff > 0 ? '#10b981' : (c.diff < 0 ? '#e11d48' : '#64748b')));
+          return `<circle class="spark-dot ${isLast ? 'active' : ''}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isLast ? '5' : '4.2'}" fill="${dotFill}" stroke="#fff" stroke-width="1.5" data-spark-x="${c.x.toFixed(1)}" data-spark-y="${c.y.toFixed(1)}" data-spark-tip="${shortTip}" data-spark-sub="${subTip}" data-spark-label="${lbl}"><title>${lbl}</title></circle>`;
         }).join('')}
+        <g id="spark-tip-group" transform="translate(${Math.min(284, Math.max(56, last.x)).toFixed(1)},${Math.max(16, last.y - 22).toFixed(1)})" style="pointer-events:none;">
+          <rect x="-54" y="-14" width="108" height="25" rx="7" fill="rgba(15,23,42,0.90)" stroke="${strokeCol}" stroke-width="0.9" />
+          <text id="spark-tip-text" x="0" y="-3.5" text-anchor="middle" font-size="8.2" font-weight="800" fill="#fef3c7">${last.i === 0 ? `初始 ${last.v} 筹码` : `R${last.i} · ${last.v} 筹码`}</text>
+          <text id="spark-tip-sub" x="0" y="6.8" text-anchor="middle" font-size="7.2" font-weight="700" fill="${last.net >= 0 ? '#6ee7b7' : '#fda4af'}">${last.i === 0 ? '基准起点' : `本局 ${last.diff > 0 ? '+' + last.diff : last.diff} · 净 ${last.net >= 0 ? '+' + last.net : last.net}`}</text>
+        </g>
       </svg>
     `;
   }
@@ -8416,7 +9305,8 @@
   function renderLobby() {
     const rk = getRankInfo(State.stats.rp || 0);
     const activePersona = AI_PERSONAS.find(p => p.id === State.personaId) || AI_PERSONAS[0];
-    const hasCustomOpt = State.subMode !== 'ai' || State.houseRules.startChips !== 100 || State.houseRules.doubleStakes || State.houseRules.legendAugsOnly || State.houseRules.noBombs || State.houseRules.turboMode || State.houseRules.openHand;
+    const hasCustomOpt = State.subMode !== 'ai' || State.houseRules.startChips !== 100 || State.houseRules.doubleStakes || State.houseRules.legendAugsOnly || State.houseRules.noBombs || State.houseRules.turboMode || State.houseRules.openHand || State.houseRules.allInBounty || State.houseRules.echoSkill;
+    const eqTitle = getEquippedTitle(State.stats);
     return `
       <div class="lobby-stage">
         <div class="lobby-unified-card">
@@ -8432,7 +9322,7 @@
 
             <div style="position:relative;z-index:2;margin-top:24px;">
               <div class="lobby-rank-line" style="margin-top:0;">
-                <span><strong>${rk.icon} ${rk.name}</strong> · ${rk.rp} RP</span>
+                <span><strong>${rk.icon} ${rk.name}</strong> · <span style="color:#fde68a;">${eqTitle.icon} ${eqTitle.name}</span> · ${rk.rp} RP</span>
                 <span style="color:#fde68a;">胜 ${State.stats.wins}/${State.stats.rounds} · 连胜 ${State.stats.streak}</span>
               </div>
               <div class="lobby-sub-actions">
@@ -8541,6 +9431,8 @@
                     <button class="rule-chip-btn ${State.houseRules.noBombs ? 'active' : ''}" id="btn-hr-nobombs">禁炸弹</button>
                     <button class="rule-chip-btn ${State.houseRules.turboMode ? 'active' : ''}" id="btn-hr-turbo" title="所有强化与事件赏金额外 +25%">⚡ 极速高赏</button>
                     <button class="rule-chip-btn ${State.houseRules.openHand ? 'active' : ''}" id="btn-hr-openhand" title="实时明牌透视对手手牌，且单局底注额外 +10">👁️ 明牌决胜</button>
+                    <button class="rule-chip-btn ${State.houseRules.allInBounty ? 'active' : ''}" id="btn-hr-bounty" title="秘密悬赏奖励翻倍且完成额外 +15 RP，单局底注 +5">💰 悬赏翻倍</button>
+                    <button class="rule-chip-btn ${State.houseRules.echoSkill ? 'active' : ''}" id="btn-hr-echo" title="所有主动强化卡初始充能 +1 次，开启且获胜额外 +10 RP">🔁 双重充能</button>
                   </div>
                   <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;">
                     <input class="dualtab-input" id="input-custom-seed" value="${State.customSeedInput}" maxlength="10" style="width:88px;padding:4px 8px;font-size:12px;" placeholder="种子码" />
@@ -8573,7 +9465,7 @@
     const isNarrow = window.innerWidth <= 720;
     const handLen = humanSeat.hand.length;
     const vp = getViewportMetrics();
-    const { cardW, cardH, overlap } = computeHandLayout(handLen, vp.vw, vp.vh, vp.saiX);
+    const { cardW, cardH, overlap, rows: handRows, rowSplit: handRowSplit, fanMaxDeg } = computeHandLayout(handLen, vp.vw, vp.vh, vp.saiX);
     const showPortraitHint = !State.dismissedRotateHint && vp.vw <= 560 && vp.vh > vp.vw;
     const potVisualVal = ((!State.activePuzzleId && State.houseRules.doubleStakes) ? State.effectiveBet * 2 : State.effectiveBet) + ((!State.activePuzzleId && State.houseRules.openHand) ? 10 : 0);
 
@@ -8717,24 +9609,35 @@
               ` : ''}
             </div>
 
-            <div class="hand-area" id="hand-area" style="--hand-card-w:${cardW}px;--hand-card-h:${cardH}px;">
-              <div class="hand-track">
-                ${(() => {
-                  const rCnt = {};
-                  humanSeat.hand.forEach(c => { rCnt[c.rank] = (rCnt[c.rank] || 0) + 1; });
-                  const hasRocket = rCnt[16] && rCnt[17];
-                  return humanSeat.hand.map((c, idx) => {
-                    const inBomb = rCnt[c.rank] === 4 || (hasRocket && (c.rank === 16 || c.rank === 17));
-                    return renderCardHTML(c, {
-                      selected: State.selectedIds.has(c.id),
-                      wildRank: humanSeat.wildRank,
-                      overlap: idx === 0 ? 0 : overlap,
-                      dealIdx: State.dealAnimPending ? idx : -1,
-                      inBomb
-                    });
-                  }).join('');
-                })()}
-              </div>
+            <div class="hand-area ${handRows === 2 ? 'two-row' : ''}" id="hand-area" data-rows="${handRows}" style="--hand-card-w:${cardW}px;--hand-card-h:${cardH}px;">
+              ${(() => {
+                const rCnt = {};
+                humanSeat.hand.forEach(c => { rCnt[c.rank] = (rCnt[c.rank] || 0) + 1; });
+                const hasRocket = rCnt[16] && rCnt[17];
+                const renderSlice = (slice, startIdx, cls) => `<div class="hand-track ${cls}">${slice.map((c, localIdx) => {
+                  const idx = startIdx + localIdx;
+                  const inBomb = rCnt[c.rank] === 4 || (hasRocket && (c.rank === 16 || c.rank === 17));
+                  const mid = (slice.length - 1) / 2;
+                  const norm = mid > 0 ? (localIdx - mid) / mid : 0;
+                  const fanRot = (handRows === 1 && fanMaxDeg > 0) ? (norm * fanMaxDeg) : 0;
+                  const fanY = (handRows === 1 && fanMaxDeg > 0) ? (norm * norm * 6.5) : 0;
+                  return renderCardHTML(c, {
+                    selected: State.selectedIds.has(c.id),
+                    wildRank: humanSeat.wildRank,
+                    overlap: localIdx === 0 ? 0 : overlap,
+                    dealIdx: State.dealAnimPending ? idx : -1,
+                    inBomb,
+                    fanRot,
+                    fanY
+                  });
+                }).join('')}</div>`;
+                if (handRows === 2) {
+                  const row1 = humanSeat.hand.slice(0, handRowSplit);
+                  const row2 = humanSeat.hand.slice(handRowSplit);
+                  return renderSlice(row1, 0, 'hand-track-row1') + renderSlice(row2, handRowSplit, 'hand-track-row2');
+                }
+                return renderSlice(humanSeat.hand, 0, '');
+              })()}
             </div>
 
             <div class="clean-combat-bar">
@@ -8775,6 +9678,14 @@
               <button class="btn btn-ghost btn-sm" id="btn-close-ach">关闭</button>
             </div>
             <p class="modal-sub">当前段位：<strong>${rk.icon} ${rk.name}</strong>（${rk.rp} RP，距下一段位还需 ${Math.max(0, rk.next - rk.rp)} RP）· 已解锁 ${unlockedSet.size} / ${ACHIEVEMENTS.length} 枚勋章</p>
+            <div class="title-equip-row">
+              <span style="font-size:11.5px;font-weight:800;color:var(--gold);margin-right:2px;">🎖️ 荣耀称号：</span>
+              ${GLORY_TITLES.map(t => {
+                const isUnlocked = unlockedSet.size >= t.minAch;
+                const isEq = getEquippedTitle(State.stats).id === t.id;
+                return `<button class="title-equip-chip ${isEq ? 'active' : (isUnlocked ? '' : 'locked')}" data-equip-title="${t.id}" ${isUnlocked ? '' : 'disabled'} title="${isUnlocked ? '点击佩戴此称号' : `解锁 ${t.minAch} 枚成就后可佩戴`}">${t.icon} ${t.name}${isUnlocked ? '' : ` (${t.minAch})`}</button>`;
+              }).join('')}
+            </div>
             <div class="season-progress-box">
               <div class="season-progress-head">
                 <span>${rk.icon} ${rk.name} · ${rk.rp} RP</span>
@@ -8921,7 +9832,7 @@
             </div>
             ${mySeat?.task ? `
               <div style="padding:9px 12px;border-radius:10px;background:var(--bg-soft);font-size:12.5px;">
-                <strong>🎯 我的秘密悬赏：${mySeat.task.name}</strong>（+${mySeat.task.reward} 筹码）— ${mySeat.task.desc}
+                <strong>🎯 我的秘密悬赏：${mySeat.task.name}</strong>（+${mySeat.task.reward * ((!State.activePuzzleId && State.houseRules.allInBounty) ? 2 : 1)} 筹码${(!State.activePuzzleId && State.houseRules.allInBounty) ? ' · 翻倍' : ''}）— ${mySeat.task.desc}
               </div>
             ` : ''}
           </div>
@@ -9139,8 +10050,8 @@
               <div class="section-label" style="margin-top:12px;">📈 本局复盘亮点与手牌效率</div>
               <div class="review-grid">
                 <div class="review-metric">
-                  <div class="val grade-${s.review.grade}">${s.review.grade}</div>
-                  <div class="lbl">综合评级</div>
+                  <div class="val grade-${s.review.grade}">${s.review.grade}${s.review.efficiencyScore ? `<span style="font-size:11px;font-weight:700;opacity:0.8;margin-left:2px;">${s.review.efficiencyScore}%</span>` : ''}</div>
+                  <div class="lbl">综合评级·效率</div>
                 </div>
                 <div class="review-metric">
                   <div class="val">${s.review.avgCards}张</div>
@@ -9158,6 +10069,15 @@
               ${s.review.playBreakdown && s.review.playBreakdown.length > 0 ? `
                 <div class="play-breakdown-strip">
                   ${s.review.playBreakdown.map(tag => `<span class="pb-chip">${tag}</span>`).join('')}
+                  <span class="pb-chip" title="顺子/连对/三带/飞机/炸弹占总出牌张数比例">组合转化 ${s.review.comboShare || 0}%</span>
+                </div>
+              ` : ''}
+              ${s.review.aiTacticSummary ? `
+                <div class="ai-tactics-strip">
+                  <span>🤖 对手画像：<strong>${s.review.aiTacticSummary.names}</strong></span>
+                  ${s.review.aiTacticSummary.tags.length > 0
+                    ? s.review.aiTacticSummary.tags.map(t => `<span class="ai-tactic-pill">${t}</span>`).join('')
+                    : '<span class="ai-tactic-pill">🎯 常规运营</span>'}
                 </div>
               ` : ''}
               ${s.review.turningPoint ? `<div class="turning-point-box"><strong>⚡ 关键转折手：</strong>${s.review.turningPoint}</div>` : ''}
@@ -9165,6 +10085,21 @@
                 ${s.review.highlights.map(h => `<div class="highlight-item">${h}</div>`).join('')}
               </div>
               ${s.review.coachTip ? `<div class="coach-box"><strong>🎓 AI 战术教练复盘建议：</strong>${s.review.coachTip}</div>` : ''}
+              ${s.review.timelineEntries && s.review.timelineEntries.length > 0 ? `
+                <details class="review-timeline-details">
+                  <summary>📋 逐手出牌节奏与效率明细（最近 ${s.review.timelineEntries.length} 步）</summary>
+                  <div class="review-timeline-list">
+                    ${s.review.timelineEntries.map(it => {
+                      const isSkill = it.kind === 'skill';
+                      const isPass = it.kind === 'pass';
+                      const rowCls = isSkill ? 'rtl-skill' : (it.meta?.isHuman ? 'rtl-human' : '');
+                      const badgeText = isSkill ? '⚡ 主动技' : (isPass ? '过牌' : (it.meta?.effBadge || ''));
+                      const badgeCls = isSkill ? 'b-skill' : (isPass ? 'b-pass' : (it.meta?.isBomb ? 'b-bomb' : ''));
+                      return `<div class="rtl-row ${rowCls}"><div class="rtl-main"><span class="rtl-step">#${it.step}</span><span class="rtl-actor">${it.actor}</span><span>${it.action}</span>${it.detail ? `<span class="rtl-cards">${it.detail}</span>` : ''}</div>${badgeText ? `<span class="rtl-badge ${badgeCls}">${badgeText}</span>` : ''}</div>`;
+                    }).join('')}
+                  </div>
+                </details>
+              ` : ''}
             ` : ''}
             <div class="sparkline-box">
               <div class="spark-header">
@@ -9505,6 +10440,18 @@
     document.querySelectorAll('[data-ach-tab]').forEach(el => {
       el.addEventListener('click', () => { State.achTab = el.dataset.achTab; render(); });
     });
+    document.querySelectorAll('[data-equip-title]').forEach(el => {
+      el.addEventListener('click', () => {
+        const tid = el.dataset.equipTitle;
+        const tObj = GLORY_TITLES.find(t => t.id === tid);
+        if (tObj && (State.stats.achievements || []).length >= tObj.minAch) {
+          State.stats.equippedTitle = tid;
+          saveStats(State.stats);
+          showToast(`🎖️ 已佩戴荣耀称号：${tObj.icon} ${tObj.name}`);
+          render();
+        }
+      });
+    });
     byId('btn-close-ach')?.addEventListener('click', () => {
       State.showAchievements = false;
       render();
@@ -9654,6 +10601,8 @@
     byId('btn-hr-nobombs')?.addEventListener('click', () => { State.houseRules.noBombs = !State.houseRules.noBombs; render(); });
     byId('btn-hr-turbo')?.addEventListener('click', () => { State.houseRules.turboMode = !State.houseRules.turboMode; render(); });
     byId('btn-hr-openhand')?.addEventListener('click', () => { State.houseRules.openHand = !State.houseRules.openHand; render(); });
+    byId('btn-hr-bounty')?.addEventListener('click', () => { State.houseRules.allInBounty = !State.houseRules.allInBounty; render(); });
+    byId('btn-hr-echo')?.addEventListener('click', () => { State.houseRules.echoSkill = !State.houseRules.echoSkill; render(); });
     byId('btn-start-match')?.addEventListener('click', startMatch);
     byId('btn-start-daily')?.addEventListener('click', startDailyChallenge);
     byId('btn-rand-seed')?.addEventListener('click', () => {
@@ -9695,12 +10644,13 @@
       const p0 = State.seats[0];
       const modeName = State.activePuzzleId ? '残局闯关' : (State.dailyChallengeDate ? `每日挑战(${State.dailyChallengeDate})` : (State.activeSeedCode ? `种子局 #${State.activeSeedCode}` : (State.mode === 'classic3' ? '三人斗地主' : '双人强化')));
       const lines = [
-        `🃏 《琛宝不会斗地主 ${APP_VERSION}》战报`,
-        `模式：${modeName} | 结果：${sd.p0Won ? '🏆 胜利' : '💀 惜败'} | 复盘评级：${sd.grade || 'A'}级`,
+        `🃏 《琛宝不会斗地主 ${APP_VERSION}》战报 · ${getEquippedTitle(State.stats).icon} ${getEquippedTitle(State.stats).name}`,
+        `模式：${modeName} | 结果：${sd.p0Won ? '🏆 胜利' : '💀 惜败'} | 复盘评级：${sd.review?.grade || 'A'}级（效率 ${sd.review?.efficiencyScore ?? 80}%）`,
         `全场事件：⚡ ${State.event?.name || '常规'} | 我的强化：💎 ${p0?.augment?.name || '无'}`,
-        `剩余筹码：🪙 ${p0?.chips ?? 0} | 均出牌数：${sd.avgCards || '-'} 张/手`,
+        `剩余筹码：🪙 ${p0?.chips ?? 0} | 均出牌数：${sd.review?.avgCards || '-'} 张/手`,
         sd.review?.turnEfficiencyText ? `轮数效率：${sd.review.turnEfficiencyText} · 过牌率 ${sd.review.passRate}%` : '',
-        sd.review?.playBreakdown?.length ? `出牌构成：${sd.review.playBreakdown.join(' · ')}` : '',
+        sd.review?.aiTacticSummary?.tags?.length ? `AI 博弈：${sd.review.aiTacticSummary.tags.join(' · ')}` : '',
+        sd.review?.playBreakdown?.length ? `出牌构成：${sd.review.playBreakdown.join(' · ')}（组合转化 ${sd.review.comboShare || 0}%）` : '',
         sd.review?.turningPoint ? `关键转折：${sd.review.turningPoint}` : '',
         sd.review?.coachTip ? `教练点评：${sd.review.coachTip}` : ''
       ].filter(Boolean).join('\n');
@@ -9786,20 +10736,46 @@
     });
     bindSkillLongPress();
 
-    // v4.9 Interactive sparkline scrubbing (drag/hover anywhere on SVG snaps crosshair to nearest round)
+    // v6.2 Interactive sparkline scrubbing with pointer capture & floating SVG callout pill
     const sparkOut = byId('spark-readout');
     const sparkSvg = byId('spark-svg');
     if (sparkOut && sparkSvg) {
       const dots = [...sparkSvg.querySelectorAll('.spark-dot')];
       const crosshair = byId('spark-crosshair');
+      const crosshairY = byId('spark-crosshair-y');
+      const halo = byId('spark-halo');
+      const tipGroup = byId('spark-tip-group');
+      const tipText = byId('spark-tip-text');
+      const tipSub = byId('spark-tip-sub');
       const activateDot = (dot) => {
         if (!dot) return;
         dots.forEach(d => d.classList.remove('active'));
         dot.classList.add('active');
         sparkOut.textContent = dot.dataset.sparkLabel || '';
+        const dx = Number(dot.dataset.sparkX || 0);
+        const dy = Number(dot.dataset.sparkY || 42);
         if (crosshair && dot.dataset.sparkX) {
           crosshair.setAttribute('x1', dot.dataset.sparkX);
           crosshair.setAttribute('x2', dot.dataset.sparkX);
+        }
+        if (crosshairY && dot.dataset.sparkY) {
+          crosshairY.setAttribute('y1', dot.dataset.sparkY);
+          crosshairY.setAttribute('y2', dot.dataset.sparkY);
+        }
+        if (halo && dot.dataset.sparkX) {
+          halo.setAttribute('cx', dot.dataset.sparkX);
+          halo.setAttribute('cy', dot.dataset.sparkY || '42');
+        }
+        if (tipGroup && tipText) {
+          const tx = Math.min(284, Math.max(56, dx)).toFixed(1);
+          const ty = (dy < 36 ? Math.min(68, dy + 26) : Math.max(16, dy - 22)).toFixed(1);
+          tipGroup.setAttribute('transform', `translate(${tx},${ty})`);
+          tipText.textContent = dot.dataset.sparkTip || '';
+          if (tipSub) {
+            const subStr = dot.dataset.sparkSub || '';
+            tipSub.textContent = subStr;
+            tipSub.setAttribute('fill', subStr.includes('净 -') ? '#fda4af' : '#6ee7b7');
+          }
         }
       };
       const scrubAtClientX = (clientX) => {
@@ -9815,29 +10791,41 @@
         activateDot(nearest);
       };
       let sparkScrubbing = false;
-      sparkSvg.addEventListener('pointerdown', (e) => { sparkScrubbing = true; scrubAtClientX(e.clientX); });
+      sparkSvg.addEventListener('pointerdown', (e) => {
+        sparkScrubbing = true;
+        if (typeof sparkSvg.setPointerCapture === 'function') { try { sparkSvg.setPointerCapture(e.pointerId); } catch (err) {} }
+        scrubAtClientX(e.clientX);
+      });
       sparkSvg.addEventListener('pointermove', (e) => { if (sparkScrubbing || e.pointerType === 'mouse') scrubAtClientX(e.clientX); });
-      sparkSvg.addEventListener('pointerup', () => { sparkScrubbing = false; });
-      sparkSvg.addEventListener('pointerleave', () => { sparkScrubbing = false; });
+      const stopSparkScrub = (e) => {
+        sparkScrubbing = false;
+        if (e && typeof sparkSvg.releasePointerCapture === 'function') { try { sparkSvg.releasePointerCapture(e.pointerId); } catch (err) {} }
+      };
+      sparkSvg.addEventListener('pointerup', stopSparkScrub);
+      sparkSvg.addEventListener('pointercancel', stopSparkScrub);
+      sparkSvg.addEventListener('pointerleave', () => { if (!sparkScrubbing) return; });
       dots.forEach(dot => {
         dot.addEventListener('mouseenter', () => activateDot(dot));
         dot.addEventListener('click', () => activateDot(dot));
       });
     }
 
-    // v4.9 Anchor-Range continuous swipe selection with geometric X-fallback (never stalls if thumb drifts vertically)
+    // v6.2 Anchor-Range continuous swipe with pointer capture, 2-row geometric hit-testing & mobile double-tap same-rank
     const handArea = byId('hand-area');
     if (handArea) {
       const cardEls = [...handArea.querySelectorAll('.card-el')];
+      const isTwoRowHand = handArea.dataset.rows === '2';
       let swipeAnchorIdx = -1;
       let swipeLastIdx = -1;
+      let swipeMoved = false;
       let swipeBaseSel = new Set();
       let cachedRects = [];
+      let activePointerId = null;
 
       const refreshCardRects = () => {
         cachedRects = cardEls.map(el => {
           const r = el.getBoundingClientRect();
-          return { left: r.left, right: r.right, cx: (r.left + r.right) / 2 };
+          return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, cx: (r.left + r.right) / 2, cy: (r.top + r.bottom) / 2 };
         });
       };
 
@@ -9848,24 +10836,45 @@
           const hitIdx = cardEls.indexOf(cardEl);
           if (hitIdx !== -1) return hitIdx;
         }
-        // Geometric X-coordinate fallback when finger drifts slightly above/below the card row
         if (!cachedRects.length) refreshCardRects();
         if (!cachedRects.length) return -1;
-        for (let i = cachedRects.length - 1; i >= 0; i--) {
+        // Filter candidate indices to the nearest row band when 2-row portrait fan is active
+        let candIdxs = cachedRects.map((_, i) => i);
+        if (isTwoRowHand && cachedRects.length > 1) {
+          let minRowDy = Infinity;
+          cachedRects.forEach(rc => {
+            const dy = Math.abs(rc.cy - clientY);
+            if (dy < minRowDy) minRowDy = dy;
+          });
+          const rowFiltered = candIdxs.filter(i => Math.abs(cachedRects[i].cy - clientY) <= minRowDy + 24);
+          if (rowFiltered.length) candIdxs = rowFiltered;
+        }
+        for (let k = candIdxs.length - 1; k >= 0; k--) {
+          const i = candIdxs[k];
           if (clientX >= cachedRects[i].left && clientX <= cachedRects[i].right) return i;
         }
-        if (clientX < cachedRects[0].left) return 0;
-        if (clientX > cachedRects[cachedRects.length - 1].right) return cachedRects.length - 1;
-        let bestIdx = 0, bestDist = Infinity;
-        cachedRects.forEach((rc, i) => {
-          const d = Math.abs(rc.cx - clientX);
+        if (clientX < cachedRects[candIdxs[0]].left) return candIdxs[0];
+        if (clientX > cachedRects[candIdxs[candIdxs.length - 1]].right) return candIdxs[candIdxs.length - 1];
+        let bestIdx = candIdxs[0], bestDist = Infinity;
+        candIdxs.forEach(i => {
+          const d = Math.abs(cachedRects[i].cx - clientX);
           if (d < bestDist) { bestDist = d; bestIdx = i; }
         });
         return bestIdx;
       };
 
-      const applySwipeRange = (targetIdx) => {
+      let previewRafId = null;
+      const schedulePreviewSync = () => {
+        if (previewRafId) return;
+        previewRafId = requestAnimationFrame(() => {
+          previewRafId = null;
+          updateLivePreviewDOM();
+        });
+      };
+
+      const applySwipeRange = (targetIdx, playTick = false) => {
         if (swipeAnchorIdx < 0 || targetIdx < 0 || targetIdx === swipeLastIdx) return;
+        if (swipeLastIdx !== -1) swipeMoved = true;
         swipeLastIdx = targetIdx;
         const lo = Math.min(swipeAnchorIdx, targetIdx);
         const hi = Math.max(swipeAnchorIdx, targetIdx);
@@ -9875,11 +10884,25 @@
           if (swipeModeAdd) State.selectedIds.add(cid);
           else State.selectedIds.delete(cid);
         }
-        cardEls.forEach(el => {
+        cardEls.forEach((el, i) => {
           el.classList.toggle('selected', State.selectedIds.has(Number(el.dataset.cardId)));
+          el.classList.toggle('swipe-focus', isSwiping && i === targetIdx);
+          el.classList.toggle('swipe-in-range', isSwiping && swipeMoved && i >= lo && i <= hi);
         });
+        if (playTick) AudioFX.select();
         if (navigator.vibrate) { try { navigator.vibrate(5); } catch (e) {} }
-        updateLivePreviewDOM();
+        schedulePreviewSync();
+      };
+
+      const selectSameRank = (cid) => {
+        const activeHumanIdx = getLocalHumanIdx();
+        const humanSeat = State.seats[activeHumanIdx];
+        if (!humanSeat) return;
+        const target = humanSeat.hand.find(c => c.id === cid);
+        if (!target) return;
+        humanSeat.hand.filter(c => c.rank === target.rank).forEach(c => State.selectedIds.add(c.id));
+        AudioFX.select();
+        render();
       };
 
       cardEls.forEach((cardEl, idx) => {
@@ -9887,72 +10910,102 @@
         cardEl.addEventListener('pointerdown', (e) => {
           if (e.button === 2) return;
           e.preventDefault();
+          const nowTs = Date.now();
+          if (State._lastTapCid === cid && (nowTs - (State._lastTapTs || 0)) < 320) {
+            State._lastTapCid = null;
+            State._lastTapTs = 0;
+            selectSameRank(cid);
+            return;
+          }
           isSwiping = true;
+          activePointerId = e.pointerId;
+          swipeMoved = false;
           document.body.classList.add('is-swiping');
+          if (typeof handArea.setPointerCapture === 'function') { try { handArea.setPointerCapture(e.pointerId); } catch (err) {} }
           refreshCardRects();
           swipeAnchorIdx = idx;
           swipeLastIdx = -1;
           swipeBaseSel = new Set(State.selectedIds);
           swipeModeAdd = !State.selectedIds.has(cid);
-          applySwipeRange(idx);
+          applySwipeRange(idx, false);
           AudioFX.select();
         });
-        // Double-click selects all cards of the same rank (quick pair/triple/bomb!)
-        cardEl.addEventListener('dblclick', () => {
-          const activeHumanIdx = getLocalHumanIdx();
-          const humanSeat = State.seats[activeHumanIdx];
-          if (!humanSeat) return;
-          const target = humanSeat.hand.find(c => c.id === cid);
-          if (!target) return;
-          humanSeat.hand.filter(c => c.rank === target.rank).forEach(c => State.selectedIds.add(c.id));
-          AudioFX.select();
-          render();
-        });
+        cardEl.addEventListener('dblclick', () => selectSameRank(cid));
       });
 
       handArea.addEventListener('pointermove', (e) => {
         if (!isSwiping || swipeAnchorIdx < 0) return;
         const hitIdx = resolveSwipeCardIdx(e.clientX, e.clientY);
-        if (hitIdx !== -1) applySwipeRange(hitIdx);
+        if (hitIdx !== -1) applySwipeRange(hitIdx, true);
       });
+
+      const finishHandPointer = (e) => {
+        if (!isSwiping) return;
+        if (previewRafId) { cancelAnimationFrame(previewRafId); previewRafId = null; }
+        const didMultiAddSwipe = swipeMoved && swipeModeAdd && State.phase === 'playing';
+        if (!swipeMoved && swipeAnchorIdx >= 0 && cardEls[swipeAnchorIdx]) {
+          State._lastTapCid = Number(cardEls[swipeAnchorIdx].dataset.cardId);
+          State._lastTapTs = Date.now();
+        } else {
+          State._lastTapCid = null;
+        }
+        if (didMultiAddSwipe) {
+          const activeHumanIdx = getLocalHumanIdx();
+          const humanSeat = State.seats[activeHumanIdx];
+          if (humanSeat && State.turnIdx === activeHumanIdx) {
+            const rawSel = humanSeat.hand.filter(c => State.selectedIds.has(c.id));
+            const prevPat = (State.lastPlay && State.lastPlay.seatIdx !== activeHumanIdx) ? State.lastPlay.pat : null;
+            const snapped = snapSwipeToPattern(rawSel, prevPat, currentCtx(humanSeat));
+            if (snapped && snapped.cards) {
+              State.selectedIds = new Set(snapped.cards.map(c => c.id));
+              cardEls.forEach(el => el.classList.toggle('selected', State.selectedIds.has(Number(el.dataset.cardId))));
+              showToast(`✨ 智能吸附：${snapped.pat.label}`);
+            }
+          }
+        }
+        if (activePointerId !== null && typeof handArea.releasePointerCapture === 'function') {
+          try { handArea.releasePointerCapture(activePointerId); } catch (err) {}
+        }
+        activePointerId = null;
+        cardEls.forEach(el => { el.classList.remove('swipe-focus'); el.classList.remove('swipe-in-range'); });
+        endSwipeGesture();
+        updateLivePreviewDOM();
+      };
+      handArea.addEventListener('pointerup', finishHandPointer);
+      handArea.addEventListener('pointercancel', finishHandPointer);
     }
   }
 
   const endSwipeGesture = () => {
     isSwiping = false;
     document.body.classList.remove('is-swiping');
+    document.querySelectorAll('.card-el.swipe-focus, .card-el.swipe-in-range').forEach(el => { el.classList.remove('swipe-focus'); el.classList.remove('swipe-in-range'); });
   };
   window.addEventListener('pointerup', endSwipeGesture);
   window.addEventListener('pointercancel', endSwipeGesture);
+  window.addEventListener('blur', endSwipeGesture);
 
-  // v4.9 Background tab power-saving (suspend audio & VFX when hidden, resume cleanly on return)
+  // v6.8 Background tab power-saving (suspend audio & VFX when hidden, purge stale texts, resume cleanly on return)
+  let hiddenAtTs = 0;
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
+      hiddenAtTs = Date.now();
       endSwipeGesture();
       if (VFX.rafId) { cancelAnimationFrame(VFX.rafId); VFX.rafId = null; }
       if (AudioFX.ctx && AudioFX.ctx.state === 'running' && typeof AudioFX.ctx.suspend === 'function') {
         try { AudioFX.ctx.suspend(); } catch (e) {}
       }
     } else {
+      if (hiddenAtTs && (Date.now() - hiddenAtTs) > 5000) {
+        VFX.floatTexts.length = 0;
+        VFX.flashes.length = 0;
+      }
+      hiddenAtTs = 0;
       if (AudioFX.ctx && AudioFX.ctx.state === 'suspended' && typeof AudioFX.ctx.resume === 'function') {
         try { AudioFX.ctx.resume(); } catch (e) {}
       }
-      if ((VFX.particles.length > 0 || VFX.rings.length > 0 || VFX.flashes.length > 0) && VFX.wake) VFX.wake();
+      if ((VFX.particles.length > 0 || VFX.rings.length > 0 || VFX.flashes.length > 0 || VFX.floatTexts.length > 0) && VFX.wake) VFX.wake();
     }
-  });
-
-  let resizeRelayoutTimer = null;
-  let lastLayoutW = window.innerWidth;
-  let lastLayoutH = window.innerHeight;
-  window.addEventListener('resize', () => {
-    const dw = Math.abs(window.innerWidth - lastLayoutW);
-    const dh = Math.abs(window.innerHeight - lastLayoutH);
-    if (dw < 4 && dh < 4) return;
-    lastLayoutW = window.innerWidth;
-    lastLayoutH = window.innerHeight;
-    if (State.screen !== 'battle') return;
-    if (resizeRelayoutTimer) clearTimeout(resizeRelayoutTimer);
-    resizeRelayoutTimer = setTimeout(() => { render(); }, 160);
   });
   window.addEventListener('click', (e) => {
     if (State.showSettingsMenu && !e.target.closest('.settings-anchor')) {
@@ -9969,6 +11022,7 @@
       if (State.showAchievements) { State.showAchievements = false; render(); return; }
       if (State.showPuzzlePicker) { State.showPuzzlePicker = false; render(); return; }
       if (State.showMatchIntel) { State.showMatchIntel = false; render(); return; }
+      if (State.showShortcuts) { State.showShortcuts = false; render(); return; }
       if (State.showRules) { State.showRules = false; render(); return; }
       if (State.selectedIds.size > 0) { State.selectedIds.clear(); render(); return; }
     }
@@ -10005,8 +11059,14 @@
 
   let resizeTimer = null;
   let orientSettleTimer = null;
+  let lastRelayoutW = 0;
+  let lastRelayoutH = 0;
   const handleViewportRelayout = (isOrient = false) => {
     if (State.screen !== 'battle') return;
+    const vp = getViewportMetrics();
+    if (!isOrient && Math.abs(vp.vw - lastRelayoutW) < 4 && Math.abs(vp.vh - lastRelayoutH) < 4) return;
+    lastRelayoutW = vp.vw;
+    lastRelayoutH = vp.vh;
     if (resizeTimer) clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => render(), 90);
     if (isOrient) {
@@ -10039,12 +11099,101 @@
   };
 })();
 </script>
+
 <script>
-if ('serviceWorker' in navigator && /^https?:$/i.test(location.protocol)) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js').catch(function () {});
+(function () {
+  const cap = (typeof window !== 'undefined' && window.Capacitor) ? window.Capacitor : null;
+  const plugins = (cap && cap.Plugins) ? cap.Plugins : {};
+  let wakeLock = null;
+
+  async function requestWakeLock() {
+    try {
+      if (navigator.wakeLock && !wakeLock && !document.hidden) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      }
+    } catch (_) {}
+  }
+
+  function triggerHaptic(style) {
+    try {
+      if (plugins.Haptics && typeof plugins.Haptics.impact === 'function') {
+        const map = { light: 'LIGHT', medium: 'MEDIUM', heavy: 'HEAVY' };
+        plugins.Haptics.impact({ style: map[style] || 'LIGHT' }).catch(() => {});
+        return;
+      }
+      if (navigator.vibrate) {
+        navigator.vibrate(style === 'heavy' ? [28, 22, 36] : style === 'medium' ? 18 : 8);
+      }
+    } catch (_) {}
+  }
+
+  window.NativeAppBridge = {
+    isNative: !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform()),
+    haptic: triggerHaptic,
+    requestWakeLock
+  };
+
+  // Native StatusBar & SplashScreen setup
+  try {
+    if (plugins.StatusBar) {
+      if (typeof plugins.StatusBar.setBackgroundColor === 'function') {
+        plugins.StatusBar.setBackgroundColor({ color: '#083526' }).catch(() => {});
+      }
+      if (typeof plugins.StatusBar.setStyle === 'function') {
+        plugins.StatusBar.setStyle({ style: 'DARK' }).catch(() => {});
+      }
+      if (typeof plugins.StatusBar.hide === 'function') {
+        plugins.StatusBar.hide().catch(() => {});
+      }
+    }
+    if (plugins.SplashScreen && typeof plugins.SplashScreen.hide === 'function') {
+      window.addEventListener('load', () => {
+        setTimeout(() => plugins.SplashScreen.hide().catch(() => {}), 150);
+      });
+    }
+  } catch (_) {}
+
+  // Android hardware back button handling: close modals/drawer first instead of exiting mid-match
+  try {
+    if (plugins.App && typeof plugins.App.addListener === 'function') {
+      plugins.App.addListener('backButton', () => {
+        const openModal = document.querySelector('.modal-backdrop.show, .modal-backdrop.open, .drawer.open, #menu-drawer.open');
+        if (openModal) {
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+          return;
+        }
+        const closeBtn = document.querySelector('.modal-close:not([hidden])');
+        if (closeBtn && closeBtn.offsetParent !== null) {
+          closeBtn.click();
+          return;
+        }
+        if (typeof plugins.App.minimizeApp === 'function') {
+          plugins.App.minimizeApp().catch(() => {});
+        }
+      });
+    }
+  } catch (_) {}
+
+  // Tactile feedback on key gameplay actions & WakeLock on first gesture
+  document.addEventListener('pointerdown', (e) => {
+    requestWakeLock();
+    const t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('#btn-play')) triggerHaptic('medium');
+    else if (t.closest('.card, .hand-card')) triggerHaptic('light');
+  }, { passive: true });
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) requestWakeLock();
   });
-}
+
+  if ('serviceWorker' in navigator && /^https?:$/i.test(location.protocol)) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+})();
 </script>
 </body>
 </html>

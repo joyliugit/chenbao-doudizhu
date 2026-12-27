@@ -12,6 +12,6 @@
     "backgroundColor": "#083526",
     "contentInset": "never",
     "preferredContentMode": "mobile",
-    "scrollEnabled": false
+    "scrollEnabled": true
   }
 }

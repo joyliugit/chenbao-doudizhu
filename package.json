@@ -1,8 +1,8 @@
 {
   "name": "chenbao-doudizhu-mobile",
-  "version": "5.9.0",
+  "version": "6.8.0",
   "private": true,
-  "description": "《琛宝不会斗地主》v5.9 iOS & Android 双端离线/联机打包工程（Capacitor 6）",
+  "description": "《琛宝不会斗地主》v6.8 iOS & Android 双端原生打包工程（Capacitor 6）",
   "scripts": {
     "add:android": "npx cap add android",
     "add:ios": "npx cap add ios",
@@ -14,7 +14,11 @@
   "dependencies": {
     "@capacitor/android": "^6.2.0",
     "@capacitor/core": "^6.2.0",
-    "@capacitor/ios": "^6.2.0"
+    "@capacitor/ios": "^6.2.0",
+    "@capacitor/app": "^6.0.2",
+    "@capacitor/haptics": "^6.0.2",
+    "@capacitor/splash-screen": "^6.0.3",
+    "@capacitor/status-bar": "^6.0.2"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
