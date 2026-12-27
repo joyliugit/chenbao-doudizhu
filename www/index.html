@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>琛宝不会斗地主 v8.4</title>
+<title>琛宝不会斗地主 v8.5</title>
 <meta name="theme-color" content="#5c3416" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -5177,14 +5177,14 @@
   }
 
   /* Top battle bar frosted slate glass matching reference */
-  body.theme-courtyard .top-bar {
+  body.theme-courtyard .topbar {
     background: linear-gradient(180deg, rgba(26, 36, 56, 0.54) 0%, rgba(26, 36, 56, 0.18) 100%);
     border-bottom: 1px solid rgba(255, 255, 255, 0.22);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
   }
-  body.theme-courtyard .top-bar .btn-ghost,
-  body.theme-courtyard .top-bar .pill-tag {
+  body.theme-courtyard .topbar .btn-ghost,
+  body.theme-courtyard .topbar .pill-tag {
     background: rgba(34, 42, 60, 0.68);
     color: #fff;
     border-color: rgba(255, 255, 255, 0.28);
@@ -5338,9 +5338,42 @@
     body.theme-courtyard .player-avatar-mini { width: 28px; height: 28px; }
   }
 
+
+  /* ==================== v8.5 UNIFIED STEP BACK BUTTON ==================== */
+  .btn-step-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(184, 122, 8, 0.36);
+    background: linear-gradient(180deg, rgba(255, 250, 236, 0.96) 0%, rgba(246, 234, 205, 0.92) 100%);
+    color: #5a3408;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(42, 22, 8, 0.14);
+    transition: transform 0.12s ease, filter 0.12s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .btn-step-back:active { transform: scale(0.95); filter: brightness(0.96); }
+  body.theme-courtyard .topbar .btn-step-back {
+    background: rgba(34, 20, 10, 0.72);
+    border-color: rgba(255, 214, 128, 0.58);
+    color: #fff6dc;
+  }
+  .modal-back-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
 </style>
 </head>
-<body>
+<body class="theme-courtyard">
   <div id="app-splash" role="presentation" aria-label="琛宝不会斗地主启动动画">
     <div class="splash-ambient-ring"></div>
     <div class="splash-stage">
@@ -5370,7 +5403,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v8.4';
+  const APP_VERSION = 'v8.5';
   const STORAGE_KEY = 'dianfeng_paiju_save_v1';
 
   // ==================== AUDIO ENGINE (Web Audio API) ====================
@@ -5414,6 +5447,57 @@
     bgmSrc: './assets/bgm.mp3',
     bgmPausedByBg: false,
 
+    _voiceUnlocked: false,
+    _voiceEl: null,
+
+    unlockAudio() {
+      this.init();
+      try {
+        if (this.ctx && (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted')) {
+          this.ctx.resume().catch(() => {});
+        }
+        if (this.ctx && !this._ctxSilentPrimed) {
+          this._ctxSilentPrimed = true;
+          const b = this.ctx.createBuffer(1, 1, 22050);
+          const s = this.ctx.createBufferSource();
+          s.buffer = b;
+          s.connect(this.ctx.destination);
+          s.start(0);
+        }
+      } catch (e) {}
+      if (!this._voiceEl && typeof Audio !== 'undefined') {
+        try {
+          this._voiceEl = new Audio();
+          this._voiceEl.preload = 'auto';
+          this._voiceEl.setAttribute && this._voiceEl.setAttribute('playsinline', '');
+        } catch (e) {}
+      }
+      if (this._voiceEl && !this._voiceUnlocked) {
+        try {
+          // Prime reusable HTML5 audio element inside user gesture so AI turns & iOS WKWebView never block playback
+          this._voiceEl.muted = true;
+          this._voiceEl.src = 'data:audio/mpeg;base64,' + (DDZ_VOICE_PACK.pass_3 || Object.values(DDZ_VOICE_PACK)[0]);
+          const pr = this._voiceEl.play();
+          if (pr && typeof pr.then === 'function') {
+            pr.then(() => {
+              this._voiceEl.pause();
+              this._voiceEl.currentTime = 0;
+              this._voiceEl.muted = false;
+              this._voiceUnlocked = true;
+            }).catch(() => {
+              this._voiceEl.muted = false;
+            });
+          } else {
+            this._voiceEl.pause();
+            this._voiceEl.muted = false;
+            this._voiceUnlocked = true;
+          }
+        } catch (e) {
+          if (this._voiceEl) this._voiceEl.muted = false;
+        }
+      }
+    },
+
     init() {
       if (!this.ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -5427,10 +5511,15 @@
           this.noiseBuf = buf;
         }
       }
-      if (this.ctx && this.ctx.state === 'suspended') {
+      if (this.ctx && (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted')) {
         this.ctx.resume().catch(() => {});
       }
-      this._pickZhVoice();
+      if (!this._voiceEl && typeof Audio !== 'undefined') {
+        try {
+          this._voiceEl = new Audio();
+          this._voiceEl.preload = 'auto';
+        } catch (e) {}
+      }
     },
 
     _pickZhVoice() {
@@ -5712,18 +5801,33 @@
       return p;
     },
 
-    _playHtmlAudioClip(key, gender = 'm', onEnd) {
+    _playHtmlAudioClip(key, gender = 'm', onEnd, rate = 1.0) {
       const pack = this._getPack(gender);
       const b64 = pack[key] || DDZ_VOICE_PACK[key];
       if (!b64 || typeof Audio === 'undefined') { if (onEnd) onEnd(); return; }
       try {
-        const a = new Audio(`data:audio/mpeg;base64,${b64}`);
-        a.volume = 0.92;
+        const a = this._voiceEl || new Audio();
+        this._voiceEl = a;
+        a.muted = false;
+        a.volume = 0.96;
+        try { a.playbackRate = rate || 1.0; } catch (e) {}
+        a.onended = null;
+        a.onerror = null;
+        try { a.pause(); } catch (e) {}
+        a.src = `data:audio/mpeg;base64,${b64}`;
+        try { a.currentTime = 0; } catch (e) {}
         this._activeAudioEl = a;
-        a.onended = () => { if (this._activeAudioEl === a) this._activeAudioEl = null; if (onEnd) onEnd(); };
-        a.onerror = () => { if (this._activeAudioEl === a) this._activeAudioEl = null; if (onEnd) onEnd(); };
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          if (this._activeAudioEl === a) this._activeAudioEl = null;
+          if (onEnd) onEnd();
+        };
+        a.onended = finish;
+        a.onerror = finish;
         const pr = a.play();
-        if (pr && typeof pr.catch === 'function') pr.catch(() => { if (onEnd) onEnd(); });
+        if (pr && typeof pr.catch === 'function') pr.catch(finish);
       } catch (e) { if (onEnd) onEnd(); }
     },
 
@@ -5776,12 +5880,39 @@
       const rates = gender === 'f' ? [1.0, 1.0, 1.04] : [1.0, 0.94, 1.06];
       const rate = rates[seatIdx % rates.length] || 1.0;
 
+      const playViaHtml = (idx) => {
+        if (token !== this._voiceSeqToken || idx >= validKeys.length) return;
+        this._playHtmlAudioClip(validKeys[idx], gender, () => {
+          if (token === this._voiceSeqToken && idx + 1 < validKeys.length) {
+            setTimeout(() => step(idx + 1), 30);
+          }
+        }, rate);
+      };
+
       const step = (idx) => {
         if (token !== this._voiceSeqToken || idx >= validKeys.length) return;
         const key = validKeys[idx];
+        // On iOS/Android WKWebView, if AudioContext is suspended/interrupted, use pre-unlocked HTML5 Audio immediately so voice NEVER drops
+        if (!this.ctx || this.ctx.state !== 'running') {
+          if (this.ctx && (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted')) {
+            this.ctx.resume().catch(() => {});
+          }
+          playViaHtml(idx);
+          return;
+        }
+        let settled = false;
+        const fallbackTimer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            playViaHtml(idx);
+          }
+        }, 220);
         this._loadVoiceBuffer(key, gender).then((buf) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(fallbackTimer);
           if (token !== this._voiceSeqToken) return;
-          if (buf && this.ctx) {
+          if (buf && this.ctx && this.ctx.state === 'running') {
             try {
               const src = this.ctx.createBufferSource();
               src.buffer = buf;
@@ -5799,10 +5930,10 @@
               };
               src.start(0);
             } catch (e) {
-              this._playHtmlAudioClip(key, gender, () => step(idx + 1));
+              playViaHtml(idx);
             }
           } else {
-            this._playHtmlAudioClip(key, gender, () => step(idx + 1));
+            playViaHtml(idx);
           }
         });
       };
@@ -12209,7 +12340,7 @@
           <div class="modal-card" style="max-width:560px;">
             <div class="modal-title">
               <span>⚙️ 游戏设置与自定义房规</span>
-              <button class="btn btn-ghost btn-sm" id="btn-close-lobby-settings">关闭</button>
+              <button class="btn btn-ghost btn-sm" id="btn-close-lobby-settings">← 返回</button>
             </div>
             <div class="section-label">AI 难度</div>
             <div class="seg-row" style="margin-bottom:12px;">
@@ -12271,7 +12402,7 @@
           <div class="modal-card" style="max-width:500px;">
             <div class="modal-title">
               <span>👥 好友约战 · 房号直连</span>
-              <button class="btn btn-ghost btn-sm" id="btn-close-friend-room">关闭</button>
+              <button class="btn btn-ghost btn-sm" id="btn-close-friend-room">← 返回</button>
             </div>
             <div class="section-label">选择牌局模式</div>
             <div class="seg-row" style="margin-bottom:10px;">
@@ -12318,7 +12449,7 @@
           <div class="modal-card" style="max-width:520px;">
             <div class="modal-title">
               <span>🏆 赛季段位与战绩榜</span>
-              <button class="btn btn-ghost btn-sm" id="btn-close-lobby-rank">关闭</button>
+              <button class="btn btn-ghost btn-sm" id="btn-close-lobby-rank">← 返回</button>
             </div>
             <div class="season-progress-box">
               <div class="season-progress-head">
@@ -12353,7 +12484,7 @@
           <div class="modal-card" style="max-width:460px;">
             <div class="modal-title">
               <span>🎁 欢乐豆福利中心</span>
-              <button class="btn btn-ghost btn-sm" id="btn-close-lobby-welfare">关闭</button>
+              <button class="btn btn-ghost btn-sm" id="btn-close-lobby-welfare">← 返回</button>
             </div>
             <p class="modal-sub">当前每局初始欢乐豆：<strong>🪙 ${fmtDdzBeans(State.houseRules.startChips || 100)}</strong> · 今日剩余免费破产救济：<strong>${rem} 次</strong>（每次 +5万豆）</p>
             <div class="section-label">快捷切换初始底豆</div>
@@ -12388,7 +12519,7 @@
           <div class="modal-card">
             <div class="modal-title">
               <span>🏆 赛季段位与生涯档案</span>
-              <button class="btn btn-ghost btn-sm" id="btn-close-ach">关闭</button>
+              <button class="btn btn-ghost btn-sm" id="btn-close-ach">← 返回</button>
             </div>
             <p class="modal-sub">当前段位：<strong>${rk.icon} ${rk.name}</strong>（${rk.rp} RP，距下一段位还需 ${Math.max(0, rk.next - rk.rp)} RP）· 已解锁 ${unlockedSet.size} / ${ACHIEVEMENTS.length} 枚勋章</p>
             <div class="title-equip-row">
@@ -12476,7 +12607,7 @@
           <div class="modal-card" style="max-width:640px;">
             <div class="modal-title">
               <span>🧩 精选残局闯关挑战</span>
-              <button class="btn btn-ghost btn-sm" id="btn-close-puzzles">关闭</button>
+              <button class="btn btn-ghost btn-sm" id="btn-close-puzzles">← 返回</button>
             </div>
             <p class="modal-sub">无需下注，直入高能残局！灵活运用主动强化卡与全场事件规则，以智破局。每关首次通关奖励 <strong>+40 赛季 RP</strong>。</p>
             <div class="puzzle-list">
@@ -12511,7 +12642,7 @@
           <div class="modal-card" style="max-width:600px;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
               <h2 class="modal-title" style="margin:0;">⚡ 本局事件与双方强化情报</h2>
-              <button class="btn btn-ghost btn-sm" id="btn-close-intel">关闭</button>
+              <button class="btn btn-ghost btn-sm" id="btn-close-intel">← 返回</button>
             </div>
             <div style="padding:10px 12px;border-radius:12px;background:var(--gold-bg);margin-bottom:12px;">
               <div style="font-weight:900;font-size:14px;color:var(--gold);">⚡ ${State.event?.name || '常规牌局'}</div>
@@ -12559,7 +12690,7 @@
           <div class="modal-card" style="max-width:520px;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
               <h2 class="modal-title" style="margin:0;">⌨️ 快捷键与触控手势速查</h2>
-              <button class="btn btn-ghost btn-sm" id="btn-close-shortcuts">关闭</button>
+              <button class="btn btn-ghost btn-sm" id="btn-close-shortcuts">← 返回</button>
             </div>
             <div class="kbd-grid">
               <div class="kbd-row"><span>打出选中牌</span><span class="kbd-key">Enter / Space</span></div>
@@ -12585,7 +12716,7 @@
           <div class="modal-card">
             <div class="modal-title">
               <span>📖 琛宝不会斗地主 · 规则图鉴</span>
-              <button class="btn btn-ghost btn-sm" id="btn-close-rules">关闭</button>
+              <button class="btn btn-ghost btn-sm" id="btn-close-rules">← 返回</button>
             </div>
             <p class="modal-sub">支持 48 张双人强化与 54 张三人斗地主，每局包含全场随机事件、强化卡三选一、欢乐豆下注与秘密任务。</p>
             <div class="section-label">12 大全场随机事件</div>
@@ -12648,6 +12779,10 @@
       return `
         <div class="modal-backdrop">
           <div class="modal-card" style="max-width:460px;text-align:center;">
+            <div class="modal-back-bar">
+              <button class="btn-step-back" data-step-back="lobby" type="button">← 返回大厅</button>
+              <span class="event-badge">第 ${State.roundNum} 局</span>
+            </div>
             <div class="modal-title" style="justify-content:center;">👑 叫地主阶段</div>
             <p class="modal-sub">第 ${State.roundNum} 局全场事件：<strong>${State.event.name}</strong>（${State.event.desc}）。<br/>${waitingBid ? `当前轮到 <strong>${bidSeat.name}</strong> 决定是否叫地主。` : '是否抢夺地主并获得 3 张底牌？'}</p>
             ${waitingBid ? `
@@ -12678,7 +12813,7 @@
         <div class="modal-backdrop">
           <div class="modal-card">
             <div class="modal-title">
-              <span>💎 ${seat.name} · 强化卡三选一</span>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><button class="btn-step-back" data-step-back="lobby" type="button">← 返回大厅</button><span>💎 ${seat.name} · 强化卡三选一</span></div>
               <div style="display:flex;align-items:center;gap:8px;">
                 ${!(State.subMode === 'dualtab' && State.augmentPickSeat !== getLocalHumanIdx()) ? `<button class="btn btn-ghost btn-sm" id="btn-reroll-aug" ${State.augmentRerollLeft <= 0 ? 'disabled' : ''}>🎲 重随 (${State.augmentRerollLeft})</button>` : ''}
                 <span class="event-badge">⚡ ${State.event.name}</span>
@@ -12734,7 +12869,7 @@
         <div class="modal-backdrop">
           <div class="modal-card" style="max-width:520px;">
             <div class="modal-title">
-              <span>🫘 ${seat.name} · 秘密下注</span>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><button class="btn-step-back" data-step-back="lobby" type="button">← 返回大厅</button><span>🫘 ${seat.name} · 秘密下注</span></div>
               <span class="event-badge">持有 ${fmtDdzBeans(seat.chips)} 欢乐豆</span>
             </div>
             <p class="modal-sub">第 ${State.roundNum} 局最低下注：<strong>${fmtDdzBeans(Math.min(minB, seat.chips))}</strong> 欢乐豆。双方提交后取最小值作为有效赌注，多出部分自动退回。</p>
@@ -12769,6 +12904,10 @@
       return `
         <div class="modal-backdrop">
           <div class="modal-card" style="max-width:420px;text-align:center;">
+            <div class="modal-back-bar">
+              <button class="btn-step-back" data-step-back="lobby" type="button">← 返回大厅</button>
+              <span class="event-badge">同屏交接</span>
+            </div>
             <div class="modal-title" style="justify-content:center;">🙈 防偷看回合交接</div>
             <p class="modal-sub">请将设备交给 <strong>${nextSeat.name}</strong>，确认无旁人偷看后点击继续。</p>
             <button class="btn btn-gold" id="btn-handoff-ok" style="width:100%;padding:12px;">我是 ${nextSeat.name}，显示手牌</button>
@@ -13727,6 +13866,7 @@
     app.innerHTML = `
       ${isLobbyScreen ? '' : `<header class="topbar">
         <div class="brand">
+          <button class="btn-step-back" id="btn-step-back" type="button" title="返回上一页/大厅">← 返回</button>
           <div class="brand-badge">琛</div>
           <div class="brand-title">琛宝不会斗地主</div>
           <span class="brand-ver">${APP_VERSION}</span>
@@ -14095,6 +14235,37 @@
       if (State.activePuzzleId) startPuzzle(State.activePuzzleId);
     });
 
+    const handleStepBack = (target) => {
+      AudioFX.click();
+      // If a modal or settings popover is open (and not explicitly requesting lobby), close the topmost layer first
+      if (target !== 'lobby') {
+        if (State.showSettingsMenu) { State.showSettingsMenu = false; render(); return; }
+        if (State.showRules) { State.showRules = false; render(); return; }
+        if (State.showShortcuts) { State.showShortcuts = false; render(); return; }
+        if (State.showMatchIntel) { State.showMatchIntel = false; render(); return; }
+        if (State.showPuzzlePicker) { State.showPuzzlePicker = false; render(); return; }
+        if (State.showStats) { State.showStats = false; render(); return; }
+        if (State.showLobbySettings) { State.showLobbySettings = false; render(); return; }
+        if (State.showFriendRoomModal) { State.showFriendRoomModal = false; render(); return; }
+        if (State.showLobbyRank) { State.showLobbyRank = false; render(); return; }
+        if (State.showLobbyWelfare) { State.showLobbyWelfare = false; render(); return; }
+      }
+      if (State.screen !== 'lobby') {
+        clearAITimer();
+        if (typeof ZJHGame !== 'undefined' && ZJHGame.clearTimer) ZJHGame.clearTimer();
+        if (typeof HoldemGame !== 'undefined' && HoldemGame.clearTimer) HoldemGame.clearTimer();
+        if (State.subMode === 'dualtab' && typeof DualTabNet !== 'undefined' && DualTabNet.disconnect) DualTabNet.disconnect();
+        AudioFX._stopVoice && AudioFX._stopVoice();
+        State.screen = 'lobby';
+        State.showSettingsMenu = false;
+        State.showMatchIntel = false;
+        render();
+      }
+    };
+    byId('btn-step-back')?.addEventListener('click', () => handleStepBack('auto'));
+    document.querySelectorAll('[data-step-back]').forEach((el) => {
+      el.addEventListener('click', () => handleStepBack(el.dataset.stepBack || 'auto'));
+    });
     byId('btn-nav-lobby')?.addEventListener('click', () => {
       clearAITimer();
       ZJHGame.stopTimers();
@@ -14714,6 +14885,12 @@
 
   // v6.8 Background tab power-saving (suspend audio & VFX when hidden, purge stale texts, resume cleanly on return)
   let hiddenAtTs = 0;
+  // v8.5 Unlock BOTH WebAudio & reusable HTML5 voice element on first user gesture so playing-card voice never disappears
+  ['touchstart', 'pointerdown', 'click'].forEach((evt) => {
+    document.addEventListener(evt, () => {
+      if (typeof AudioFX !== 'undefined' && AudioFX.unlockAudio) AudioFX.unlockAudio();
+    }, { passive: true });
+  });
   // v7.7 Auto-unlock custom BGM on first user gesture (respecting saved bgmLevel & mute)
   AudioFX._syncBGMFlag();
   const unlockCustomBGM = () => {
@@ -14828,7 +15005,12 @@
   }
 
   window.onload = () => {
-    if (State.stats.themeId) applyTheme(State.stats.themeId);
+    if (!State.stats.v85CourtyardMigrated) {
+      State.stats.v85CourtyardMigrated = true;
+      applyTheme('courtyard');
+    } else {
+      applyTheme(State.stats.themeId || 'courtyard');
+    }
     VFX.init();
     try {
       const urlRoom = new URLSearchParams(window.location.search).get('room');
