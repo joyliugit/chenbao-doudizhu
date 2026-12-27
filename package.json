@@ -1,21 +1,18 @@
 {
-  "name": "chenbao-doudizhu-mobile",
-  "version": "8.9.0",
+  "name": "chenbao-doudizhu-android",
+  "version": "9.0.0",
   "private": true,
-  "description": "《琛宝不会斗地主》v8.9 iOS & Android 双端原生打包工程（Capacitor 6）",
+  "description": "《琛宝不会斗地主》v9.0 Android 专属原生打包工程（Capacitor 6）",
   "scripts": {
     "add:android": "npx cap add android",
-    "add:ios": "npx cap add ios",
-    "sync": "npx cap sync",
+    "sync": "npx cap sync android",
     "open:android": "npx cap open android",
-    "open:ios": "npx cap open ios",
-    "build:assets": "npx @capacitor/assets generate --iconBackgroundColor '#083526' --splashBackgroundColor '#083526'"
+    "build:assets": "npx @capacitor/assets generate --android --iconBackgroundColor '#083526' --splashBackgroundColor '#083526'"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.0",
-    "@capacitor/core": "^6.2.0",
-    "@capacitor/ios": "^6.2.0",
     "@capacitor/app": "^6.0.2",
+    "@capacitor/core": "^6.2.0",
     "@capacitor/haptics": "^6.0.2",
     "@capacitor/splash-screen": "^6.0.3",
     "@capacitor/status-bar": "^6.0.2"

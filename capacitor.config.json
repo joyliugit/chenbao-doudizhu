@@ -8,12 +8,6 @@
     "backgroundColor": "#2c1b0e",
     "allowMixedContent": false
   },
-  "ios": {
-    "backgroundColor": "#2c1b0e",
-    "contentInset": "never",
-    "preferredContentMode": "mobile",
-    "scrollEnabled": true
-  },
   "plugins": {
     "StatusBar": {
       "overlaysWebView": true,

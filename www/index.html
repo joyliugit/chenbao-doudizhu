@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>琛宝不会斗地主 v8.9</title>
+<title>琛宝不会斗地主 v9.0</title>
 <meta name="theme-color" content="#2c1b0e" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -5372,7 +5372,7 @@
   }
 
 
-  /* ==================== v8.9 TRUE EDGE-TO-EDGE FULLSCREEN (ZERO WHITE BORDERS) ==================== */
+  /* ==================== v9.0 TRUE EDGE-TO-EDGE FULLSCREEN (ZERO WHITE BORDERS) ==================== */
   :root {
     --app-vh: 100dvh;
     --sai-top: env(safe-area-inset-top, 0px);
@@ -5480,7 +5480,7 @@
         <div class="splash-seal">琛</div>
       </div>
       <h1 class="splash-title">琛宝不会斗地主</h1>
-      <div class="splash-sub">欢乐明绿牌桌 · 多模式典藏 · v8.9</div>
+      <div class="splash-sub">欢乐明绿牌桌 · 多模式典藏 · v9.0</div>
       <div class="splash-bar-track"><div class="splash-bar-fill"></div></div>
     </div>
     <div class="splash-skip">轻触任意处跳过</div>
@@ -5499,7 +5499,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v8.9';
+  const APP_VERSION = 'v9.0';
   const STORAGE_KEY = 'dianfeng_paiju_save_v1';
 
   // ==================== AUDIO ENGINE (Web Audio API) ====================
@@ -8398,7 +8398,7 @@
       }
       this.sendLocal({ type: 'hello', role: State.dualTabRole, mode: State.mode, ts: Date.now() });
 
-      // 2) Cross-device WebRTC P2P via PeerJS (v8.9: explicit secure WSS for iOS capacitor:// + China STUN + TURN relay + retry)
+      // 2) Cross-device WebRTC P2P via PeerJS (v9.0: explicit secure WSS for iOS capacitor:// + China STUN + TURN relay + retry)
       const peerRoomId = 'cbddz-v5-room-' + this.room;
       const iceServers = [
         { urls: 'stun:stun.qq.com:3478' },
@@ -8530,7 +8530,10 @@
     _bindHostConn(conn, seatIdx, seq) {
       conn._seatIdx = seatIdx;
       this.conns.set(seatIdx, conn);
-      conn.on('open', () => {
+      let opened = false;
+      const handleOpen = () => {
+        if (opened) return;
+        opened = true;
         if (seq !== this._connectSeq) return;
         if (this._connTimer) { clearTimeout(this._connTimer); this._connTimer = null; }
         this.status = 'connected';
@@ -8553,7 +8556,9 @@
         }
         showToast(`🌐 好友（座位 ${seatIdx + 1}）已加入房号 ${this.room}！`);
         render();
-      });
+      };
+      conn.on('open', handleOpen);
+      if (conn.open) handleOpen();
       conn.on('data', (data) => {
         if (seq !== this._connectSeq) return;
         if (data && typeof data.seatIdx !== 'number') data.seatIdx = seatIdx;
@@ -8594,7 +8599,10 @@
     },
     _bindGuestConn(conn, seq) {
       this.conn = conn;
-      conn.on('open', () => {
+      let opened = false;
+      const handleOpen = () => {
+        if (opened) return;
+        opened = true;
         if (seq !== this._connectSeq) return;
         this.status = 'connected';
         this.transport = 'p2p';
@@ -8605,7 +8613,9 @@
         this.send({ type: 'hello', role: 'guest', ts: Date.now() });
         showToast(`🌐 房号 ${this.room} 跨设备 P2P 直连成功！`);
         render();
-      });
+      };
+      conn.on('open', handleOpen);
+      if (conn.open) handleOpen();
       conn.on('data', (data) => {
         if (seq !== this._connectSeq) return;
         this.handleMsg(data, 'p2p');
@@ -8642,17 +8652,27 @@
     },
     _startHeartbeat() {
       this._stopHeartbeat();
+      let tick = 0;
       this.hbTimer = setInterval(() => {
+        tick++;
         if (State.dualTabRole === 'host') {
-          this.conns.forEach((c) => {
-            if (c && c.open) {
-              try { c.send({ type: 'ping', room: this.room, senderRole: 'host', ts: Date.now() }); } catch (e) {}
-            }
-          });
+          if (tick % 2 === 0) {
+            this.conns.forEach((c) => {
+              if (c && c.open) {
+                try { c.send({ type: 'ping', room: this.room, senderRole: 'host', ts: Date.now() }); } catch (e) {}
+              }
+            });
+          }
         } else if (this.conn && this.conn.open) {
-          try { this.conn.send({ type: 'ping', room: this.room, senderRole: 'guest', seatIdx: State.localSeatIdx || 1, ts: Date.now() }); } catch (e) {}
+          if (tick % 2 === 0) {
+            try { this.conn.send({ type: 'ping', room: this.room, senderRole: 'guest', seatIdx: State.localSeatIdx || 1, ts: Date.now() }); } catch (e) {}
+          }
+          // v9.0 safety net: while guest is waiting in lobby, auto-pull state every 2.5s in case start packet dropped
+          if (State.screen === 'lobby') {
+            try { this.conn.send({ type: 'request_state', room: this.room, senderRole: 'guest', seatIdx: State.localSeatIdx || 1, ts: Date.now() }); } catch (e) {}
+          }
         }
-      }, 5000);
+      }, 2500);
     },
     _stopHeartbeat() {
       if (this.hbTimer) { clearInterval(this.hbTimer); this.hbTimer = null; }
@@ -8760,6 +8780,8 @@
         augmentRerollLeft: State.augmentRerollLeft,
         betSeatIdx: State.betSeatIdx,
         effectiveBet: State.effectiveBet,
+        doubleMult: State.doubleMult,
+        bombMult: State.bombMult,
         summaryData: State.summaryData,
         onlineConnectedSeats: this.connectedSeatList(),
         onlineDisconnectedSeats: [...this.disconnectedSeats]
@@ -8870,7 +8892,20 @@
         this.hostDisconnected = false;
         this.status = 'connected';
         if (!this.transport) this.transport = via;
+        const wasLobby = State.screen !== 'battle';
         Object.assign(State, data.snap);
+        if (State.screen === 'battle') {
+          State.showFriendRoomModal = false;
+          State.showLobbySettings = false;
+          State.showLobbyRank = false;
+          State.showLobbyWelfare = false;
+          State.showRules = false;
+          State.showAchievements = false;
+          State.showMenu = false;
+          if (wasLobby) {
+            showToast('🎴 房主已开局，进入牌桌！');
+          }
+        }
         if (Array.isArray(State.seats)) {
           State.seats.forEach(s => {
             if (s && s.taskStats && !(s.taskStats.suppressTypes instanceof Set)) {
@@ -12632,7 +12667,7 @@
       `;
     }
 
-    if (State.showFriendRoomModal) {
+    if (State.showFriendRoomModal && State.screen === 'lobby') {
       const st = DualTabNet.status;
       const is3p = State.mode === 'classic3';
       const maxG = is3p ? 2 : 1;
@@ -12681,7 +12716,10 @@
               </div>
             ` : `<p class="modal-sub" style="margin-bottom:12px;">双人同屏模式：两位好友轮流在手机上操作，换手自动遮挡手牌防偷看。</p>`}
             ${State.subMode === 'dualtab' && State.dualTabRole === 'guest' ? `
-              <button class="btn btn-gold" style="width:100%;" id="btn-start-match" disabled>${State.dualTabPeerConnected ? '🟢 已直连 · 等待房主开局…' : '⏳ 请先输入房号直连房主'}</button>
+              <div style="display:flex;gap:8px;width:100%;">
+                <button class="btn btn-gold" style="flex:1;" id="btn-start-match" disabled>${State.dualTabPeerConnected ? '🟢 已直连 · 等待房主开局…' : '⏳ 请先输入房号直连房主'}</button>
+                ${State.dualTabPeerConnected ? '<button class="btn btn-cyan btn-sm" id="btn-dt-guest-sync" type="button">🔄 同步</button>' : ''}
+              </div>
             ` : `
               <button class="btn btn-gold" style="width:100%;" id="btn-fr-launch">▶ 立即开启约战</button>
             `}
@@ -14802,9 +14840,27 @@
       DualTabNet.disconnect(true);
       render();
     });
+    byId('btn-dt-guest-sync')?.addEventListener('click', () => {
+      DualTabNet.requestSync();
+    });
     byId('btn-fr-launch')?.addEventListener('click', () => {
+      if (State.subMode === 'dualtab' && State.dualTabRole === 'host') {
+        if (DualTabNet.status === 'idle') {
+          DualTabNet.connect(State.dualTabRoom, 'host');
+          showToast('🏠 正在创建房间，请等好友输入房号直连后再开局');
+          return;
+        }
+        if (DualTabNet.connectedGuestCount() === 0) {
+          showToast('⚠️ 好友尚未连入房间，请先让好友输入房号点击「立即直连」');
+          return;
+        }
+      }
       State.showFriendRoomModal = false;
       startMatch();
+      if (State.subMode === 'dualtab' && State.dualTabRole === 'host') {
+        setTimeout(() => { if (State.screen === 'battle') DualTabNet.broadcastState(); }, 350);
+        setTimeout(() => { if (State.screen === 'battle') DualTabNet.broadcastState(); }, 1100);
+      }
     });
 
     // Zha Jin Hua bindings
@@ -15169,7 +15225,7 @@
     }
   });
 
-  // v8.9 Unified Global Back Dispatcher (Hardware Back + UI ← 返回 + Escape + Popstate)
+  // v9.0 Unified Global Back Dispatcher (Hardware Back + UI ← 返回 + Escape + Popstate)
   window.__handleAppBack = function handleAppBack(target = 'auto') {
     try { AudioFX.click(); } catch (_) {}
     if (target !== 'lobby') {
@@ -15438,7 +15494,7 @@
     }
   } catch (_) {}
 
-  // v8.9 Android hardware/gesture back button + WebView history back handling
+  // v9.0 Android hardware/gesture back button + WebView history back handling
   try {
     let lastBackPressAt = 0;
     const handleSystemBack = () => {
