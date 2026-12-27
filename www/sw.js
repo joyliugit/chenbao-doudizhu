@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chenbao-ddz-v7.8';
+const CACHE_NAME = 'chenbao-ddz-v8.0';
 const ASSETS = [
   './',
   './index.html',

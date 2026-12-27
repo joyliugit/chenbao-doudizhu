@@ -1,8 +1,8 @@
 {
   "name": "chenbao-doudizhu-mobile",
-  "version": "7.8.0",
+  "version": "8.0.0",
   "private": true,
-  "description": "《琛宝不会斗地主》v7.8 iOS & Android 双端原生打包工程（Capacitor 6）",
+  "description": "《琛宝不会斗地主》v8.0 iOS & Android 双端原生打包工程（Capacitor 6）",
   "scripts": {
     "add:android": "npx cap add android",
     "add:ios": "npx cap add ios",

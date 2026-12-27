@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>琛宝不会斗地主 v7.8</title>
+<title>琛宝不会斗地主 v8.0</title>
 <meta name="theme-color" content="#5c3416" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -4510,6 +4510,327 @@
     }
   }
 
+
+  /* ==================== v8.0 OTHER MODES (ZHA JIN HUA & TEXAS HOLD'EM) ==================== */
+  .other-modes-box {
+    margin-bottom: 12px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(217, 167, 56, 0.36);
+    background: linear-gradient(180deg, rgba(255, 250, 235, 0.85), rgba(255, 245, 220, 0.62));
+    padding: 8px 10px;
+  }
+  .other-modes-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .other-mode-card {
+    text-align: left;
+    border-radius: 12px;
+    border: 1.5px solid rgba(184, 122, 8, 0.34);
+    background: linear-gradient(135deg, #ffffff 0%, #fffaf0 100%);
+    padding: 9px 10px;
+    cursor: pointer;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    box-shadow: 0 3px 10px rgba(24, 28, 42, 0.06);
+  }
+  .other-mode-card:active { transform: scale(0.97); }
+  .other-mode-card:hover { border-color: var(--gold-bright); box-shadow: 0 6px 16px rgba(217, 167, 56, 0.22); }
+  .other-mode-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13.5px;
+    font-weight: 900;
+    color: var(--text-main);
+    margin-bottom: 3px;
+  }
+  .other-mode-badge {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(217, 167, 56, 0.16);
+    color: #92400e;
+  }
+  .other-mode-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.35;
+  }
+
+  /* Casino Table Layout (shares .table-stage bright green wood rail) */
+  .casino-shell {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: calc(100dvh - 48px);
+    display: flex;
+    flex-direction: column;
+    padding: 6px;
+    overflow: hidden;
+  }
+  .casino-stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px 14px 12px;
+    gap: 8px;
+  }
+  .casino-opp-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    position: relative;
+    z-index: 2;
+  }
+  .casino-seat {
+    flex: 1;
+    max-width: 240px;
+    background: rgba(11, 48, 22, 0.78);
+    border: 1.5px solid rgba(255, 226, 138, 0.42);
+    border-radius: 14px;
+    padding: 8px 10px;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(8, 35, 16, 0.30);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  }
+  .casino-seat.active-turn {
+    border-color: #fde047;
+    box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.45), 0 6px 18px rgba(0, 0, 0, 0.35);
+  }
+  .casino-seat.folded {
+    opacity: 0.55;
+    filter: grayscale(0.45);
+  }
+  .casino-seat.winner {
+    border-color: #facc15;
+    background: rgba(120, 74, 8, 0.85);
+    box-shadow: 0 0 20px rgba(250, 204, 21, 0.55);
+  }
+  .casino-seat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+  .casino-seat-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #fde68a;
+    margin-top: 3px;
+  }
+  .casino-role-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 900;
+    background: #f59e0b;
+    color: #1c1917;
+    margin-left: 4px;
+  }
+  .casino-status-pill {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fef9c3;
+  }
+  .casino-mini-cards {
+    display: flex;
+    gap: 4px;
+    margin-top: 6px;
+    justify-content: center;
+  }
+
+  .casino-center {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    position: relative;
+    z-index: 2;
+  }
+  .casino-pot-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(15, 42, 22, 0.82);
+    border: 1.5px solid rgba(250, 204, 21, 0.65);
+    color: #fef08a;
+    font-size: 14px;
+    font-weight: 900;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  }
+  .casino-board-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    flex-wrap: nowrap;
+  }
+  .casino-slot-empty {
+    width: 50px;
+    height: 70px;
+    border-radius: 9px;
+    border: 1.5px dashed rgba(255, 236, 179, 0.35);
+    background: rgba(0, 0, 0, 0.12);
+  }
+  .casino-card {
+    width: 52px;
+    height: 74px;
+    border-radius: 9px;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border: 1.5px solid #cbd5e1;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 4px 5px;
+    font-weight: 900;
+    color: #0f172a;
+    flex-shrink: 0;
+  }
+  .casino-card.red { color: #dc2626; }
+  .casino-card.lg {
+    width: 66px;
+    height: 94px;
+    border-radius: 11px;
+    padding: 6px 7px;
+  }
+  .casino-card.sm {
+    width: 36px;
+    height: 50px;
+    border-radius: 6px;
+    padding: 2px 3px;
+  }
+  .casino-card-top {
+    font-size: 14px;
+    line-height: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .casino-card.lg .casino-card-top { font-size: 17px; }
+  .casino-card.sm .casino-card-top { font-size: 11px; }
+  .casino-card-center {
+    font-size: 22px;
+    line-height: 1;
+    text-align: center;
+    margin-bottom: 2px;
+  }
+  .casino-card.lg .casino-card-center { font-size: 28px; }
+  .casino-card.sm .casino-card-center { font-size: 15px; }
+  .casino-card-back {
+    background: linear-gradient(135deg, #166534 0%, #14532d 50%, #052e16 100%);
+    border: 1.5px solid #facc15;
+    align-items: center;
+    justify-content: center;
+    color: rgba(250, 204, 21, 0.85);
+    font-size: 18px;
+  }
+  .casino-card-back.sm { font-size: 12px; }
+  .casino-card-back.lg { font-size: 24px; }
+
+  .casino-log-banner {
+    font-size: 12px;
+    font-weight: 700;
+    color: #fffbeb;
+    background: rgba(0, 0, 0, 0.34);
+    padding: 4px 12px;
+    border-radius: 999px;
+    max-width: 92%;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .casino-human-dock {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: max(4px, env(safe-area-inset-bottom, 0px));
+  }
+  .casino-human-info {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #fff;
+    background: rgba(11, 48, 22, 0.78);
+    border: 1.5px solid rgba(255, 226, 138, 0.45);
+    padding: 5px 14px;
+    border-radius: 999px;
+  }
+  .casino-hand-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .casino-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 560px;
+  }
+  .casino-actions .btn {
+    padding: 8px 13px;
+    font-size: 12.5px;
+    font-weight: 900;
+    border-radius: 11px;
+  }
+  .casino-compare-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: rgba(120, 53, 15, 0.90);
+    border: 1.5px solid #fde047;
+    padding: 6px 12px;
+    border-radius: 12px;
+    color: #fef9c3;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 480px) {
+    .casino-card { width: 44px; height: 64px; }
+    .casino-slot-empty { width: 44px; height: 64px; }
+    .casino-card.lg { width: 58px; height: 84px; }
+    .casino-card-center { font-size: 18px; }
+    .casino-card.lg .casino-card-center { font-size: 24px; }
+    .casino-actions .btn { padding: 7px 10px; font-size: 12px; }
+  }
+
 </style>
 </head>
 <body>
@@ -4523,7 +4844,7 @@
         <div class="splash-seal">琛</div>
       </div>
       <h1 class="splash-title">琛宝不会斗地主</h1>
-      <div class="splash-sub">欢乐明绿牌桌 · 强化争霸 · v7.8</div>
+      <div class="splash-sub">欢乐明绿牌桌 · 多模式典藏 · v8.0</div>
       <div class="splash-bar-track"><div class="splash-bar-fill"></div></div>
     </div>
     <div class="splash-skip">轻触任意处跳过</div>
@@ -4542,7 +4863,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v7.8';
+  const APP_VERSION = 'v8.0';
   const STORAGE_KEY = 'dianfeng_paiju_save_v1';
 
   // ==================== AUDIO ENGINE (Web Audio API) ====================
@@ -7944,6 +8265,7 @@
     showSettingsMenu: false,
     showMoreTools: false,
     showAdvancedLobby: false,
+    showOtherModes: false,
     showPuzzlePicker: false,
     activePuzzleId: null,
     dailyChallengeDate: null,
@@ -10997,6 +11319,25 @@
                 </button>
               </div>
 
+              <div class="other-modes-box">
+                <button class="accordion-toggle" id="btn-toggle-other-modes" type="button">
+                  <span style="font-size:12.5px;font-weight:900;color:var(--text-main);">🃏 其他模式 · 炸金花 / 德州扑克</span>
+                  <span style="font-size:11.5px;color:#92400e;font-weight:800;">${State.showOtherModes ? '收起 ▲' : '展开 ▼'}</span>
+                </button>
+                ${State.showOtherModes ? `
+                  <div class="other-modes-grid">
+                    <button class="other-mode-card" id="btn-start-zjh" type="button">
+                      <div class="other-mode-title"><span>🔥 炸金花</span><span class="other-mode-badge">拼三张</span></div>
+                      <div class="other-mode-desc">三人博弈 · 闷牌/看牌/加注/比牌，含 235 吃豹子</div>
+                    </button>
+                    <button class="other-mode-card" id="btn-start-holdem" type="button">
+                      <div class="other-mode-title"><span>♠️ 德州扑克</span><span class="other-mode-badge">无限注</span></div>
+                      <div class="other-mode-desc">双底牌 + 五公共牌 · 翻前/翻牌/转牌/河牌与全下</div>
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+
               ${State.subMode === 'dualtab' ? (() => {
                 const st = DualTabNet.status;
                 const is3p = State.mode === 'classic3';
@@ -11153,13 +11494,6 @@
       <div class="battle-shell ${State.compactMode ? 'compact' : ''}">
         <div class="table-stage ${heatClass} ${isShowdown ? 'showdown-active' : ''}">
           <div class="felt-watermark">琛宝不会斗地主</div>
-          ${showPortraitHint ? `
-            <div class="rotate-hint-bar" id="rotate-hint-bar">
-              <span>📱 横屏游玩牌面更大更顺手</span>
-              <button class="rotate-hint-btn" id="btn-hint-landscape" type="button">一键横屏</button>
-              <button class="rotate-hint-close" id="btn-dismiss-rotate" type="button" aria-label="关闭提示">✕</button>
-            </div>
-          ` : ''}
           ${hasOnlineDisconnect && State.phase === 'playing' ? `
             <div class="rotate-hint-bar" style="background:rgba(153,27,27,0.92);border-color:rgba(252,165,165,0.65);top:${showPortraitHint ? '48px' : '10px'};z-index:42;">
               <span>🔌 ${State.dualTabRole === 'guest' ? '房主已掉线' : `${State.seats[firstDiscSeatIdx]?.name || '对手'} 已掉线`}</span>
@@ -11868,6 +12202,852 @@
     return '';
   }
 
+
+  // ==================== v8.0 OTHER MODES: ZHA JIN HUA & TEXAS HOLD'EM ====================
+  const CASINO_SUITS = ['♠', '♥', '♣', '♦'];
+  const CASINO_LABELS = { 2:'2', 3:'3', 4:'4', 5:'5', 6:'6', 7:'7', 8:'8', 9:'9', 10:'10', 11:'J', 12:'Q', 13:'K', 14:'A' };
+
+  function makeStandardDeck52() {
+    const deck = [];
+    for (const suit of CASINO_SUITS) {
+      for (let rank = 2; rank <= 14; rank++) {
+        deck.push({ rank, suit, label: CASINO_LABELS[rank], isRed: suit === '♥' || suit === '♦' });
+      }
+    }
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    return deck;
+  }
+
+  function renderCasinoCardHTML(card, faceUp, sizeCls = '') {
+    if (!faceUp || !card) {
+      return `<div class="casino-card casino-card-back ${sizeCls}">✦</div>`;
+    }
+    return `
+      <div class="casino-card ${card.isRed ? 'red' : ''} ${sizeCls}">
+        <div class="casino-card-top"><span>${card.label}</span><span style="font-size:0.85em;">${card.suit}</span></div>
+        <div class="casino-card-center">${card.suit}</div>
+      </div>
+    `;
+  }
+
+  // ---------- MODE A: 炸金花 (Zha Jin Hua) ----------
+  const ZJHGame = {
+    timer: null,
+    round: 0,
+    phase: 'idle', // playing | showdown
+    pot: 0,
+    unit: 10,
+    turnIdx: 0,
+    roundTurns: 0,
+    pickingCompare: false,
+    winnerIdx: -1,
+    log: '准备开局',
+    seats: [],
+
+    stopTimers() {
+      if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+    },
+
+    evaluate(cards) {
+      const sorted = [...cards].sort((a, b) => b.rank - a.rank);
+      const r = sorted.map(c => c.rank);
+      const sameSuit = cards[0].suit === cards[1].suit && cards[1].suit === cards[2].suit;
+      const isLeopard = r[0] === r[1] && r[1] === r[2];
+      const isA32 = r[0] === 14 && r[1] === 3 && r[2] === 2;
+      const isStraight = (r[0] - r[1] === 1 && r[1] - r[2] === 1) || isA32;
+      const straightHigh = isA32 ? 3 : r[0];
+      const is235 = !sameSuit && r[0] === 5 && r[1] === 3 && r[2] === 2;
+
+      if (isLeopard) return { cat: 6, name: '豹子', vals: [r[0]], is235: false };
+      if (sameSuit && isStraight) return { cat: 5, name: '同花顺', vals: [straightHigh], is235: false };
+      if (sameSuit) return { cat: 4, name: '金花', vals: r, is235: false };
+      if (isStraight) return { cat: 3, name: '顺子', vals: [straightHigh], is235: false };
+      if (r[0] === r[1]) return { cat: 2, name: '对子', vals: [r[0], r[2]], is235: false };
+      if (r[1] === r[2]) return { cat: 2, name: '对子', vals: [r[1], r[0]], is235: false };
+      return { cat: 1, name: is235 ? '特殊235' : '单张', vals: r, is235 };
+    },
+
+    compareHands(cardsA, cardsB) {
+      const a = this.evaluate(cardsA);
+      const b = this.evaluate(cardsB);
+      if (a.is235 && b.cat === 6) return 1;
+      if (b.is235 && a.cat === 6) return -1;
+      if (a.cat !== b.cat) return a.cat > b.cat ? 1 : -1;
+      const len = Math.max(a.vals.length, b.vals.length);
+      for (let i = 0; i < len; i++) {
+        const va = a.vals[i] || 0;
+        const vb = b.vals[i] || 0;
+        if (va !== vb) return va > vb ? 1 : -1;
+      }
+      return 0;
+    },
+
+    startSession() {
+      this.stopTimers();
+      clearAITimer();
+      AudioFX.init();
+      State.screen = 'zjh';
+      State.showSettingsMenu = false;
+      this.round = 0;
+      const p1 = AI_PERSONAS[0] || { name: '烈焰阿杰' };
+      const p2 = AI_PERSONAS[1] || { name: '冷面墨尘' };
+      this.seats = [
+        { name: '你', isHuman: true, chips: 1000, cards: [], seen: false, folded: false, bet: 0, lastAction: '' },
+        { name: p1.name, isHuman: false, chips: 1000, cards: [], seen: false, folded: false, bet: 0, lastAction: '' },
+        { name: p2.name, isHuman: false, chips: 1000, cards: [], seen: false, folded: false, bet: 0, lastAction: '' }
+      ];
+      this.startRound();
+    },
+
+    refillHuman() {
+      if (!this.seats[0]) return;
+      this.seats[0].chips += 1000;
+      AudioFX.chipClink?.();
+      showToast('🪙 已免费补充 1000 欢乐豆');
+      render();
+    },
+
+    startRound() {
+      this.stopTimers();
+      if (this.seats[0].chips < 10) {
+        this.seats[0].chips += 1000;
+        showToast('🪙 欢乐豆不足，已自动赠送 1000 豆');
+      }
+      this.seats.forEach((s, idx) => {
+        if (idx > 0 && s.chips < 20) s.chips = 1000;
+      });
+      this.round++;
+      const deck = makeStandardDeck52();
+      this.pot = 0;
+      this.unit = 10;
+      this.roundTurns = 0;
+      this.pickingCompare = false;
+      this.winnerIdx = -1;
+      this.phase = 'playing';
+
+      this.seats.forEach(s => {
+        s.cards = [deck.pop(), deck.pop(), deck.pop()];
+        s.seen = false;
+        s.folded = false;
+        s.bet = 10;
+        s.chips -= 10;
+        this.pot += 10;
+        s.lastAction = '底注 10豆';
+      });
+      this.turnIdx = (this.round - 1) % 3;
+      this.log = `第 ${this.round} 局开始，全员下底注 10豆`;
+      AudioFX.deal?.();
+      render();
+      this.scheduleIfAI();
+    },
+
+    activeIndices() {
+      return this.seats.map((s, i) => (!s.folded ? i : -1)).filter(i => i >= 0);
+    },
+
+    callCost(idx) {
+      const s = this.seats[idx];
+      return s.seen ? this.unit * 2 : this.unit;
+    },
+
+    nextActive(fromIdx) {
+      for (let step = 1; step <= 3; step++) {
+        const ni = (fromIdx + step) % 3;
+        if (!this.seats[ni].folded) return ni;
+      }
+      return fromIdx;
+    },
+
+    checkAutoWin() {
+      const alive = this.activeIndices();
+      if (alive.length === 1) {
+        this.finishRound(alive[0], `${this.seats[alive[0]].name} 逼退全员，独揽底池 ${this.pot}豆！`);
+        return true;
+      }
+      return false;
+    },
+
+    finishRound(winIdx, msg) {
+      this.stopTimers();
+      this.phase = 'showdown';
+      this.pickingCompare = false;
+      this.winnerIdx = winIdx;
+      this.seats[winIdx].chips += this.pot;
+      this.log = msg;
+      AudioFX.chipClink?.();
+      if (winIdx === 0) AudioFX.win?.();
+      render();
+    },
+
+    advanceTurn() {
+      if (this.checkAutoWin()) return;
+      this.roundTurns++;
+      if (this.roundTurns >= 18) {
+        // Force final showdown after 6 full orbits
+        const alive = this.activeIndices();
+        let best = alive[0];
+        for (let i = 1; i < alive.length; i++) {
+          if (this.compareHands(this.seats[alive[i]].cards, this.seats[best].cards) > 0) best = alive[i];
+        }
+        const ev = this.evaluate(this.seats[best].cards);
+        this.finishRound(best, `封顶开牌！${this.seats[best].name} 凭【${ev.name}】赢走 ${this.pot}豆！`);
+        return;
+      }
+      this.turnIdx = this.nextActive(this.turnIdx);
+      render();
+      this.scheduleIfAI();
+    },
+
+    look(idx) {
+      if (this.phase !== 'playing') return;
+      const s = this.seats[idx];
+      if (!s || s.seen || s.folded) return;
+      s.seen = true;
+      s.lastAction = '已看牌';
+      if (idx === 0) {
+        const ev = this.evaluate(s.cards);
+        this.log = `你看牌了：当前【${ev.name}】`;
+        AudioFX.select?.();
+        render();
+      }
+    },
+
+    call(idx) {
+      if (this.phase !== 'playing' || this.turnIdx !== idx) return;
+      const s = this.seats[idx];
+      const cost = Math.min(s.chips, this.callCost(idx));
+      s.chips -= cost;
+      s.bet += cost;
+      this.pot += cost;
+      s.lastAction = `${s.seen ? '看跟' : '闷跟'} ${cost}豆`;
+      this.log = `${s.name} ${s.lastAction}`;
+      this.pickingCompare = false;
+      AudioFX.chipClink?.();
+      this.advanceTurn();
+    },
+
+    raise(idx) {
+      if (this.phase !== 'playing' || this.turnIdx !== idx) return;
+      const s = this.seats[idx];
+      this.unit = Math.min(80, this.unit * 2);
+      const cost = Math.min(s.chips, this.callCost(idx));
+      s.chips -= cost;
+      s.bet += cost;
+      this.pot += cost;
+      s.lastAction = `${s.seen ? '看加' : '闷加'} ${cost}豆`;
+      this.log = `${s.name} 加注！${s.lastAction}`;
+      this.pickingCompare = false;
+      AudioFX.chipClink?.();
+      this.advanceTurn();
+    },
+
+    fold(idx) {
+      if (this.phase !== 'playing' || this.turnIdx !== idx) return;
+      const s = this.seats[idx];
+      s.folded = true;
+      s.lastAction = '弃牌';
+      this.log = `${s.name} 选择弃牌`;
+      this.pickingCompare = false;
+      AudioFX.pass?.();
+      this.advanceTurn();
+    },
+
+    compare(idx, targetIdx) {
+      if (this.phase !== 'playing' || this.turnIdx !== idx) return;
+      const s = this.seats[idx];
+      const t = this.seats[targetIdx];
+      if (!t || t.folded || targetIdx === idx) return;
+      const cost = Math.min(s.chips, this.callCost(idx) * 2);
+      s.chips -= cost;
+      s.bet += cost;
+      this.pot += cost;
+      const res = this.compareHands(s.cards, t.cards);
+      this.pickingCompare = false;
+      AudioFX.chipClink?.();
+      if (res > 0) {
+        t.folded = true;
+        t.lastAction = '比牌落败';
+        s.lastAction = `比牌胜 ${t.name}`;
+        this.log = `⚔️ ${s.name} 与 ${t.name} 比牌获胜！`;
+      } else {
+        s.folded = true;
+        s.lastAction = '比牌落败';
+        t.lastAction = `挡下 ${s.name}`;
+        this.log = `⚔️ ${s.name} 与 ${t.name} 比牌落败出局！`;
+      }
+      this.advanceTurn();
+    },
+
+    scheduleIfAI() {
+      this.stopTimers();
+      if (this.phase !== 'playing') return;
+      if (!this.seats[this.turnIdx].isHuman) {
+        this.timer = setTimeout(() => this.runAI(this.turnIdx), 680);
+      }
+    },
+
+    runAI(idx) {
+      if (this.phase !== 'playing' || this.turnIdx !== idx) return;
+      const s = this.seats[idx];
+      if (!s.seen && (this.roundTurns >= 2 || Math.random() < 0.45)) {
+        s.seen = true;
+        s.lastAction = '已看牌';
+      }
+      const ev = this.evaluate(s.cards);
+      const aliveOpp = this.activeIndices().filter(i => i !== idx);
+      const canCompare = this.roundTurns >= 3 && aliveOpp.length > 0 && s.chips >= this.callCost(idx) * 2;
+
+      if (!s.seen) {
+        if (this.unit < 40 && Math.random() < 0.25) return this.raise(idx);
+        return this.call(idx);
+      }
+      // Seen AI decision
+      if (ev.cat >= 4) {
+        if (this.unit < 80 && Math.random() < 0.55) return this.raise(idx);
+        if (canCompare && this.pot >= 160 && Math.random() < 0.45) return this.compare(idx, aliveOpp[0]);
+        return this.call(idx);
+      }
+      if (ev.cat >= 2) {
+        if (canCompare && Math.random() < 0.45) return this.compare(idx, aliveOpp[0]);
+        if (this.unit >= 80 && ev.cat === 2 && ev.vals[0] < 9 && Math.random() < 0.4) return this.fold(idx);
+        return this.call(idx);
+      }
+      // Weak single card
+      const hi = ev.vals[0] || 0;
+      if (ev.is235 && this.unit <= 40) return this.call(idx);
+      if (hi >= 13 && this.unit <= 20 && Math.random() < 0.55) return this.call(idx);
+      if (Math.random() < 0.14 && this.unit <= 20) return this.call(idx); // occasional bluff
+      return this.fold(idx);
+    }
+  };
+
+  function renderZJH() {
+    const g = ZJHGame;
+    const h = g.seats[0];
+    const isMyTurn = g.phase === 'playing' && g.turnIdx === 0 && !h.folded;
+    const myEv = h.seen || g.phase === 'showdown' ? g.evaluate(h.cards) : null;
+    const aliveOpps = g.activeIndices().filter(i => i !== 0);
+    const canCompare = isMyTurn && g.roundTurns >= 3 && aliveOpps.length > 0;
+    const callAmt = g.callCost(0);
+    const raiseAmt = Math.min(80, g.unit * 2) * (h.seen ? 2 : 1);
+
+    const renderOpp = (idx) => {
+      const s = g.seats[idx];
+      const reveal = g.phase === 'showdown';
+      const ev = reveal ? g.evaluate(s.cards) : null;
+      return `
+        <div class="casino-seat ${g.phase === 'playing' && g.turnIdx === idx ? 'active-turn' : ''} ${s.folded ? 'folded' : ''} ${g.winnerIdx === idx ? 'winner' : ''}">
+          <div class="casino-seat-head">
+            <span>🤖 ${s.name}</span>
+            <span>🪙 ${formatBeans(s.chips)}</span>
+          </div>
+          <div class="casino-seat-meta">
+            <span>${s.seen ? '👀 已看牌' : '🕶️ 闷牌中'}</span>
+            <span>已投 ${s.bet}豆</span>
+          </div>
+          <div class="casino-mini-cards">
+            ${s.cards.map(c => renderCasinoCardHTML(c, reveal, 'sm')).join('')}
+          </div>
+          <div style="text-align:center;">
+            <span class="casino-status-pill">${reveal && ev ? `【${ev.name}】` : (s.lastAction || '等待中')}</span>
+          </div>
+        </div>
+      `;
+    };
+
+    return `
+      <div class="casino-shell">
+        <div class="table-stage casino-stage">
+          <div class="casino-opp-row">
+            ${renderOpp(1)}
+            ${renderOpp(2)}
+          </div>
+
+          <div class="casino-center">
+            <div class="casino-pot-pill">
+              <span>🔥 炸金花 · 第 ${g.round} 局</span>
+              <span style="opacity:0.4;">|</span>
+              <span>🪙 底池 ${g.pot}豆</span>
+              <span style="opacity:0.4;">|</span>
+              <span>单注 ${g.unit}豆</span>
+            </div>
+            <div class="casino-log-banner">${g.log}</div>
+            ${g.pickingCompare ? `
+              <div class="casino-compare-bar">
+                <span>选择比牌对象（需 ${callAmt * 2}豆）：</span>
+                ${aliveOpps.map(oi => `<button class="btn btn-gold btn-sm" data-zjh-cmp="${oi}">⚔️ 比 ${g.seats[oi].name}</button>`).join('')}
+                <button class="btn btn-ghost btn-sm" id="btn-zjh-cmp-cancel" style="color:#fff;border-color:rgba(255,255,255,0.4);">取消</button>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="casino-human-dock">
+            <div class="casino-human-info">
+              <span>👤 你 · 🪙 ${formatBeans(h.chips)}豆</span>
+              <span>已投 ${h.bet}豆</span>
+              ${myEv ? `<span style="color:#fde047;">✨ ${myEv.name}</span>` : '<span style="color:#bbf7d0;">🕶️ 闷牌（半价）</span>'}
+            </div>
+            <div class="casino-hand-row">
+              ${h.cards.map(c => renderCasinoCardHTML(c, h.seen || g.phase === 'showdown', 'lg')).join('')}
+            </div>
+            <div class="casino-actions">
+              ${g.phase === 'showdown' ? `
+                <button class="btn btn-gold" id="btn-zjh-next">▶ 再来一局</button>
+                ${h.chips < 100 ? `<button class="btn btn-cyan" id="btn-zjh-refill">🪙 免费补豆 +1000</button>` : ''}
+              ` : (isMyTurn ? `
+                ${!h.seen ? `<button class="btn btn-cyan" id="btn-zjh-look">👀 看牌</button>` : ''}
+                <button class="btn btn-gold" id="btn-zjh-call">🪙 ${h.seen ? '看跟' : '闷跟'} ${callAmt}豆</button>
+                ${g.unit < 80 ? `<button class="btn btn-gold" id="btn-zjh-raise" style="background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;">⬆️ 加注 ${raiseAmt}豆</button>` : ''}
+                ${canCompare ? `<button class="btn btn-cyan" id="btn-zjh-compare">⚔️ 比牌 (${callAmt * 2}豆)</button>` : ''}
+                <button class="btn btn-ghost" id="btn-zjh-fold" style="background:rgba(220,38,38,0.85);color:#fff;border-color:#fca5a5;">🏳️ 弃牌</button>
+              ` : `
+                <div class="casino-log-banner">${h.folded ? '你已弃牌，等待本局结束…' : `等待 ${g.seats[g.turnIdx]?.name || '对手'} 行动…`}</div>
+              `)}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------- MODE B: 德州扑克 (No-Limit Texas Hold'em) ----------
+  const HoldemGame = {
+    timer: null,
+    round: 0,
+    dealerIdx: 0,
+    phase: 'idle', // preflop | flop | turn | river | showdown
+    deck: [],
+    board: [],
+    pot: 0,
+    currentBet: 0,
+    turnIdx: 0,
+    winners: [],
+    log: '准备开局',
+    seats: [],
+
+    stopTimers() {
+      if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+    },
+
+    evaluate5(cards) {
+      const sorted = [...cards].sort((a, b) => b.rank - a.rank);
+      const ranks = sorted.map(c => c.rank);
+      const isFlush = cards.every(c => c.suit === cards[0].suit);
+      const counts = {};
+      ranks.forEach(r => counts[r] = (counts[r] || 0) + 1);
+      const groups = Object.entries(counts)
+        .map(([r, cnt]) => ({ rank: Number(r), cnt }))
+        .sort((a, b) => b.cnt - a.cnt || b.rank - a.rank);
+
+      const uniq = [...new Set(ranks)];
+      let isStraight = false, straightHi = 0;
+      if (uniq.length === 5) {
+        if (uniq[0] - uniq[4] === 4) { isStraight = true; straightHi = uniq[0]; }
+        else if (uniq[0] === 14 && uniq[1] === 5 && uniq[2] === 4 && uniq[3] === 3 && uniq[4] === 2) {
+          isStraight = true; straightHi = 5;
+        }
+      }
+
+      let cat = 0, name = '高牌', kickers = ranks;
+      if (isFlush && isStraight) {
+        cat = straightHi === 14 ? 9 : 8;
+        name = straightHi === 14 ? '皇家同花顺' : '同花顺';
+        kickers = [straightHi];
+      } else if (groups[0].cnt === 4) {
+        cat = 7; name = '四条'; kickers = [groups[0].rank, groups[1].rank];
+      } else if (groups[0].cnt === 3 && groups[1].cnt === 2) {
+        cat = 6; name = '葫芦'; kickers = [groups[0].rank, groups[1].rank];
+      } else if (isFlush) {
+        cat = 5; name = '同花'; kickers = ranks;
+      } else if (isStraight) {
+        cat = 4; name = '顺子'; kickers = [straightHi];
+      } else if (groups[0].cnt === 3) {
+        cat = 3; name = '三条'; kickers = [groups[0].rank, groups[1].rank, groups[2].rank];
+      } else if (groups[0].cnt === 2 && groups[1].cnt === 2) {
+        cat = 2; name = '两对'; kickers = [groups[0].rank, groups[1].rank, groups[2].rank];
+      } else if (groups[0].cnt === 2) {
+        cat = 1; name = '一对'; kickers = [groups[0].rank, groups[1].rank, groups[2].rank, groups[3].rank];
+      }
+      // Pack comparable numeric score (base 15)
+      let score = cat * Math.pow(15, 5);
+      for (let i = 0; i < 5; i++) {
+        score += (kickers[i] || 0) * Math.pow(15, 4 - i);
+      }
+      return { cat, name, score, kickers };
+    },
+
+    evaluate7(cards) {
+      if (cards.length < 5) {
+        const sorted = [...cards].sort((a, b) => b.rank - a.rank);
+        if (sorted.length >= 2 && sorted[0].rank === sorted[1].rank) {
+          return { cat: 1, name: `口袋对 ${CASINO_LABELS[sorted[0].rank]}`, score: 100 + sorted[0].rank };
+        }
+        return { cat: 0, name: `高牌 ${sorted[0] ? CASINO_LABELS[sorted[0].rank] : ''}`, score: sorted[0]?.rank || 0 };
+      }
+      let best = null;
+      const n = cards.length;
+      for (let a = 0; a < n - 4; a++)
+        for (let b = a + 1; b < n - 3; b++)
+          for (let c = b + 1; c < n - 2; c++)
+            for (let d = c + 1; d < n - 1; d++)
+              for (let e = d + 1; e < n; e++) {
+                const ev = this.evaluate5([cards[a], cards[b], cards[c], cards[d], cards[e]]);
+                if (!best || ev.score > best.score) best = ev;
+              }
+      return best;
+    },
+
+    startSession() {
+      this.stopTimers();
+      clearAITimer();
+      AudioFX.init();
+      State.screen = 'holdem';
+      State.showSettingsMenu = false;
+      this.round = 0;
+      this.dealerIdx = 0;
+      const p1 = AI_PERSONAS[2] || { name: '鬼才小琪' };
+      const p2 = AI_PERSONAS[3] || { name: '星辰御手' };
+      this.seats = [
+        { name: '你', isHuman: true, chips: 1000, cards: [], bet: 0, folded: false, allIn: false, acted: false, role: '', lastAction: '' },
+        { name: p1.name, isHuman: false, chips: 1000, cards: [], bet: 0, folded: false, allIn: false, acted: false, role: '', lastAction: '' },
+        { name: p2.name, isHuman: false, chips: 1000, cards: [], bet: 0, folded: false, allIn: false, acted: false, role: '', lastAction: '' }
+      ];
+      this.startRound();
+    },
+
+    refillHuman() {
+      if (!this.seats[0]) return;
+      this.seats[0].chips += 1000;
+      AudioFX.chipClink?.();
+      showToast('🪙 已免费补充 1000 欢乐豆');
+      render();
+    },
+
+    postChips(idx, amount) {
+      const s = this.seats[idx];
+      const pay = Math.min(s.chips, amount);
+      s.chips -= pay;
+      s.bet += pay;
+      this.pot += pay;
+      if (s.chips === 0) s.allIn = true;
+      return pay;
+    },
+
+    startRound() {
+      this.stopTimers();
+      if (this.seats[0].chips < 20) {
+        this.seats[0].chips += 1000;
+        showToast('🪙 欢乐豆不足，已自动赠送 1000 豆');
+      }
+      this.seats.forEach((s, idx) => {
+        if (idx > 0 && s.chips < 40) s.chips = 1000;
+      });
+      this.round++;
+      this.dealerIdx = (this.round - 1) % 3;
+      const sbIdx = (this.dealerIdx + 1) % 3;
+      const bbIdx = (this.dealerIdx + 2) % 3;
+
+      this.deck = makeStandardDeck52();
+      this.board = [];
+      this.pot = 0;
+      this.winners = [];
+      this.phase = 'preflop';
+
+      this.seats.forEach((s, i) => {
+        s.cards = [this.deck.pop(), this.deck.pop()];
+        s.bet = 0;
+        s.folded = false;
+        s.allIn = false;
+        s.acted = false;
+        s.role = i === this.dealerIdx ? 'D' : (i === sbIdx ? 'SB' : 'BB');
+        s.lastAction = '';
+      });
+
+      this.postChips(sbIdx, 10);
+      this.seats[sbIdx].lastAction = '小盲 10豆';
+      this.postChips(bbIdx, 20);
+      this.seats[bbIdx].lastAction = '大盲 20豆';
+      this.currentBet = Math.max(this.seats[sbIdx].bet, this.seats[bbIdx].bet);
+      this.turnIdx = this.dealerIdx; // 3-handed preflop UTG is Dealer
+      this.log = `第 ${this.round} 局翻前圈：小盲 10豆 / 大盲 20豆`;
+      AudioFX.deal?.();
+      render();
+      this.scheduleIfAI();
+    },
+
+    aliveIndices() {
+      return this.seats.map((s, i) => (!s.folded ? i : -1)).filter(i => i >= 0);
+    },
+
+    actionableIndices() {
+      return this.seats.map((s, i) => (!s.folded && !s.allIn ? i : -1)).filter(i => i >= 0);
+    },
+
+    streetComplete() {
+      const act = this.actionableIndices();
+      if (act.length === 0) return true;
+      return act.every(i => this.seats[i].acted && this.seats[i].bet === this.currentBet);
+    },
+
+    advanceStreet() {
+      this.seats.forEach(s => { s.bet = 0; s.acted = false; if (!s.folded && !s.allIn) s.lastAction = ''; });
+      this.currentBet = 0;
+      if (this.phase === 'preflop') {
+        this.phase = 'flop';
+        this.board.push(this.deck.pop(), this.deck.pop(), this.deck.pop());
+        this.log = '进入翻牌圈（Flop）：亮出 3 张公共牌';
+      } else if (this.phase === 'flop') {
+        this.phase = 'turn';
+        this.board.push(this.deck.pop());
+        this.log = '进入转牌圈（Turn）：亮出第 4 张公共牌';
+      } else if (this.phase === 'turn') {
+        this.phase = 'river';
+        this.board.push(this.deck.pop());
+        this.log = '进入河牌圈（River）：亮出第 5 张公共牌';
+      } else {
+        return this.showdown();
+      }
+      AudioFX.deal?.();
+      // If <= 1 player can still bet (others all-in), auto run out board
+      if (this.actionableIndices().length <= 1) {
+        render();
+        this.timer = setTimeout(() => this.advanceStreet(), 650);
+        return;
+      }
+      // Postflop starts left of Dealer
+      let next = (this.dealerIdx + 1) % 3;
+      for (let k = 0; k < 3; k++) {
+        const cand = (next + k) % 3;
+        if (!this.seats[cand].folded && !this.seats[cand].allIn) {
+          this.turnIdx = cand;
+          break;
+        }
+      }
+      render();
+      this.scheduleIfAI();
+    },
+
+    showdown() {
+      this.stopTimers();
+      this.phase = 'showdown';
+      const alive = this.aliveIndices();
+      if (alive.length === 1) {
+        const w = alive[0];
+        this.winners = [w];
+        this.seats[w].chips += this.pot;
+        this.log = `${this.seats[w].name} 独赢底池 ${this.pot}豆！`;
+      } else {
+        while (this.board.length < 5) this.board.push(this.deck.pop());
+        let bestScore = -1;
+        let wins = [];
+        alive.forEach(i => {
+          const ev = this.evaluate7([...this.seats[i].cards, ...this.board]);
+          this.seats[i].lastAction = `【${ev.name}】`;
+          if (ev.score > bestScore) { bestScore = ev.score; wins = [i]; }
+          else if (ev.score === bestScore) wins.push(i);
+        });
+        this.winners = wins;
+        const share = Math.floor(this.pot / wins.length);
+        wins.forEach(w => { this.seats[w].chips += share; });
+        const names = wins.map(w => this.seats[w].name).join(' & ');
+        const winEv = this.evaluate7([...this.seats[wins[0]].cards, ...this.board]);
+        this.log = wins.length > 1
+          ? `平分底池！${names} 同凭【${winEv.name}】各得 ${share}豆`
+          : `摊牌揭晓！${names} 凭【${winEv.name}】赢走 ${this.pot}豆！`;
+      }
+      AudioFX.chipClink?.();
+      if (this.winners.includes(0)) AudioFX.win?.();
+      render();
+    },
+
+    afterAction() {
+      const alive = this.aliveIndices();
+      if (alive.length === 1) return this.showdown();
+      if (this.streetComplete()) return this.advanceStreet();
+      for (let step = 1; step <= 3; step++) {
+        const ni = (this.turnIdx + step) % 3;
+        if (!this.seats[ni].folded && !this.seats[ni].allIn) {
+          this.turnIdx = ni;
+          break;
+        }
+      }
+      render();
+      this.scheduleIfAI();
+    },
+
+    actFold(idx) {
+      if (this.phase === 'showdown' || this.turnIdx !== idx) return;
+      const s = this.seats[idx];
+      s.folded = true;
+      s.acted = true;
+      s.lastAction = '弃牌';
+      this.log = `${s.name} 弃牌`;
+      AudioFX.pass?.();
+      this.afterAction();
+    },
+
+    actCheckOrCall(idx) {
+      if (this.phase === 'showdown' || this.turnIdx !== idx) return;
+      const s = this.seats[idx];
+      const toCall = Math.max(0, this.currentBet - s.bet);
+      if (toCall === 0) {
+        s.acted = true;
+        s.lastAction = '过牌';
+        this.log = `${s.name} 过牌`;
+        AudioFX.select?.();
+      } else {
+        const paid = this.postChips(idx, toCall);
+        s.acted = true;
+        s.lastAction = s.allIn ? `全下 ${paid}豆` : `跟注 ${paid}豆`;
+        this.log = `${s.name} ${s.lastAction}`;
+        AudioFX.chipClink?.();
+      }
+      this.afterAction();
+    },
+
+    actRaise(idx, extra) {
+      if (this.phase === 'showdown' || this.turnIdx !== idx) return;
+      const s = this.seats[idx];
+      const toCall = Math.max(0, this.currentBet - s.bet);
+      const totalAdd = toCall + Math.max(20, extra);
+      const paid = this.postChips(idx, totalAdd);
+      if (s.bet > this.currentBet) {
+        this.currentBet = s.bet;
+        this.seats.forEach((other, oi) => {
+          if (oi !== idx && !other.folded && !other.allIn) other.acted = false;
+        });
+      }
+      s.acted = true;
+      s.lastAction = s.allIn ? `全下 ${s.bet}豆` : `加注至 ${s.bet}豆`;
+      this.log = `${s.name} ${s.lastAction}（投入 ${paid}豆）`;
+      AudioFX.chipClink?.();
+      this.afterAction();
+    },
+
+    scheduleIfAI() {
+      this.stopTimers();
+      if (this.phase === 'showdown' || this.phase === 'idle') return;
+      if (!this.seats[this.turnIdx].isHuman) {
+        this.timer = setTimeout(() => this.runAI(this.turnIdx), 680);
+      }
+    },
+
+    runAI(idx) {
+      if (this.phase === 'showdown' || this.turnIdx !== idx) return;
+      const s = this.seats[idx];
+      const toCall = Math.max(0, this.currentBet - s.bet);
+      let strength = 0; // 0..10
+      if (this.board.length === 0) {
+        const [a, b] = [...s.cards].sort((x, y) => y.rank - x.rank);
+        const suited = a.suit === b.suit;
+        if (a.rank === b.rank) strength = a.rank >= 10 ? 9 : 6.5;
+        else if (a.rank >= 13 && b.rank >= 10) strength = suited ? 8 : 7;
+        else if (a.rank >= 12 || (suited && Math.abs(a.rank - b.rank) <= 2)) strength = 5;
+        else strength = 2.5;
+      } else {
+        const ev = this.evaluate7([...s.cards, ...this.board]);
+        strength = ev.cat === 0 ? (ev.kickers?.[0] >= 13 ? 3 : 1.5) : Math.min(10, 3.5 + ev.cat * 1.4);
+      }
+
+      if (strength >= 7.5) {
+        if (s.chips > toCall + 20 && Math.random() < 0.62) return this.actRaise(idx, Math.min(80, Math.max(20, Math.round(this.pot * 0.5))));
+        return this.actCheckOrCall(idx);
+      }
+      if (strength >= 4.5) {
+        if (toCall === 0 && s.chips > 40 && Math.random() < 0.28) return this.actRaise(idx, 20);
+        if (toCall > Math.max(120, this.pot) && strength < 5.5) return this.actFold(idx);
+        return this.actCheckOrCall(idx);
+      }
+      if (toCall === 0) return this.actCheckOrCall(idx);
+      if (toCall <= 20 && Math.random() < 0.5) return this.actCheckOrCall(idx);
+      return this.actFold(idx);
+    }
+  };
+
+  function renderHoldem() {
+    const g = HoldemGame;
+    const h = g.seats[0];
+    const isMyTurn = g.phase !== 'showdown' && g.turnIdx === 0 && !h.folded && !h.allIn;
+    const toCall = Math.max(0, g.currentBet - h.bet);
+    const streetNames = { preflop: '翻前圈', flop: '翻牌圈', turn: '转牌圈', river: '河牌圈', showdown: '摊牌结算' };
+    const myEv = g.evaluate7([...h.cards, ...g.board]);
+    const halfPotRaise = Math.max(20, Math.round(g.pot / 20) * 10);
+
+    const renderOpp = (idx) => {
+      const s = g.seats[idx];
+      const reveal = g.phase === 'showdown' && !s.folded;
+      return `
+        <div class="casino-seat ${g.phase !== 'showdown' && g.turnIdx === idx ? 'active-turn' : ''} ${s.folded ? 'folded' : ''} ${g.winners.includes(idx) ? 'winner' : ''}">
+          <div class="casino-seat-head">
+            <span>🤖 ${s.name}${s.role ? `<span class="casino-role-tag">${s.role}</span>` : ''}</span>
+            <span>🪙 ${formatBeans(s.chips)}</span>
+          </div>
+          <div class="casino-seat-meta">
+            <span>本轮下注 ${s.bet}豆</span>
+            <span>${s.allIn ? '🔥 ALL-IN' : ''}</span>
+          </div>
+          <div class="casino-mini-cards">
+            ${s.cards.map(c => renderCasinoCardHTML(c, reveal, 'sm')).join('')}
+          </div>
+          <div style="text-align:center;">
+            <span class="casino-status-pill">${s.lastAction || '等待中'}</span>
+          </div>
+        </div>
+      `;
+    };
+
+    return `
+      <div class="casino-shell">
+        <div class="table-stage casino-stage">
+          <div class="casino-opp-row">
+            ${renderOpp(1)}
+            ${renderOpp(2)}
+          </div>
+
+          <div class="casino-center">
+            <div class="casino-pot-pill">
+              <span>♠️ 德州扑克 · ${streetNames[g.phase] || ''}</span>
+              <span style="opacity:0.4;">|</span>
+              <span>🪙 底池 ${g.pot}豆</span>
+            </div>
+            <div class="casino-board-row">
+              ${[0,1,2,3,4].map(i => g.board[i] ? renderCasinoCardHTML(g.board[i], true) : '<div class="casino-slot-empty"></div>').join('')}
+            </div>
+            <div class="casino-log-banner">${g.log}</div>
+          </div>
+
+          <div class="casino-human-dock">
+            <div class="casino-human-info">
+              <span>👤 你${h.role ? `<span class="casino-role-tag">${h.role}</span>` : ''} · 🪙 ${formatBeans(h.chips)}豆</span>
+              <span>本轮 ${h.bet}豆</span>
+              <span style="color:#fde047;">✨ ${myEv.name}</span>
+            </div>
+            <div class="casino-hand-row">
+              ${h.cards.map(c => renderCasinoCardHTML(c, true, 'lg')).join('')}
+            </div>
+            <div class="casino-actions">
+              ${g.phase === 'showdown' ? `
+                <button class="btn btn-gold" id="btn-hd-next">▶ 下一手牌</button>
+                ${h.chips < 100 ? `<button class="btn btn-cyan" id="btn-hd-refill">🪙 免费补豆 +1000</button>` : ''}
+              ` : (isMyTurn ? `
+                <button class="btn btn-gold" id="btn-hd-call">${toCall === 0 ? '✋ 过牌' : `🪙 跟注 ${Math.min(h.chips, toCall)}豆`}</button>
+                ${h.chips > toCall + 20 ? `<button class="btn btn-cyan" id="btn-hd-raise20">⬆️ 加注 +20</button>` : ''}
+                ${h.chips > toCall + halfPotRaise && halfPotRaise > 20 ? `<button class="btn btn-cyan" id="btn-hd-raisehalf">⬆️ 半池 +${halfPotRaise}</button>` : ''}
+                ${h.chips > 0 ? `<button class="btn btn-gold" id="btn-hd-allin" style="background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;">🔥 全下 ${h.chips}豆</button>` : ''}
+                <button class="btn btn-ghost" id="btn-hd-fold" style="background:rgba(220,38,38,0.85);color:#fff;border-color:#fca5a5;">🏳️ 弃牌</button>
+              ` : `
+                <div class="casino-log-banner">${h.folded ? '你已弃牌，等待摊牌…' : (h.allIn ? '你已全下，等待公共牌揭晓…' : `等待 ${g.seats[g.turnIdx]?.name || '对手'} 行动…`)}</div>
+              `)}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function render() {
     const app = document.getElementById('app');
     app.innerHTML = `
@@ -11893,7 +13073,7 @@
           })() : ''}
         </div>
         <div class="top-actions">
-          ${State.screen === 'battle' ? `<button class="btn btn-ghost btn-sm" id="btn-landscape-toggle" title="切换横屏全屏模式">⛶ 横屏</button><button class="btn btn-ghost btn-sm" id="btn-nav-lobby">🏠 大厅</button>` : ''}
+          ${State.screen !== 'lobby' ? `<button class="btn btn-ghost btn-sm" id="btn-nav-lobby">🏠 大厅</button>` : ''}
           <div class="settings-anchor">
             <button class="btn btn-ghost btn-sm" id="btn-toggle-settings" title="打开菜单：战绩、图鉴、局内工具与偏好设置">☰ 菜单</button>
             ${State.showSettingsMenu ? `
@@ -11950,7 +13130,7 @@
           </div>
         </div>
       </header>
-      ${State.screen === 'lobby' ? renderLobby() : renderBattle()}
+      ${State.screen === 'lobby' ? renderLobby() : (State.screen === 'zjh' ? renderZJH() : (State.screen === 'holdem' ? renderHoldem() : renderBattle()))}
       ${renderModals()}
     `;
     bindEvents();
@@ -12244,19 +13424,12 @@
 
     byId('btn-nav-lobby')?.addEventListener('click', () => {
       clearAITimer();
+      ZJHGame.stopTimers();
+      HoldemGame.stopTimers();
       State.screen = 'lobby';
       render();
     });
-    byId('btn-landscape-toggle')?.addEventListener('click', () => requestLandscapeFullscreen());
-    byId('btn-hint-landscape')?.addEventListener('click', () => {
-      State.dismissedRotateHint = true;
-      requestLandscapeFullscreen();
-      render();
-    });
-    byId('btn-dismiss-rotate')?.addEventListener('click', () => {
-      State.dismissedRotateHint = true;
-      render();
-    });
+
 
     // Lobby selectors
     document.querySelectorAll('[data-mode]').forEach(el => {
@@ -12480,6 +13653,35 @@
     byId('btn-close-settings')?.addEventListener('click', () => { State.showSettingsMenu = false; render(); });
     byId('btn-toggle-more-tools')?.addEventListener('click', () => { State.showMoreTools = !State.showMoreTools; render(); });
     byId('btn-toggle-adv-lobby')?.addEventListener('click', () => { State.showAdvancedLobby = !State.showAdvancedLobby; render(); });
+    byId('btn-toggle-other-modes')?.addEventListener('click', () => { State.showOtherModes = !State.showOtherModes; render(); });
+    byId('btn-start-zjh')?.addEventListener('click', () => ZJHGame.startSession());
+    byId('btn-start-holdem')?.addEventListener('click', () => HoldemGame.startSession());
+
+    // Zha Jin Hua bindings
+    byId('btn-zjh-look')?.addEventListener('click', () => ZJHGame.look(0));
+    byId('btn-zjh-call')?.addEventListener('click', () => ZJHGame.call(0));
+    byId('btn-zjh-raise')?.addEventListener('click', () => ZJHGame.raise(0));
+    byId('btn-zjh-fold')?.addEventListener('click', () => ZJHGame.fold(0));
+    byId('btn-zjh-compare')?.addEventListener('click', () => {
+      const opps = ZJHGame.activeIndices().filter(i => i !== 0);
+      if (opps.length === 1) ZJHGame.compare(0, opps[0]);
+      else if (opps.length > 1) { ZJHGame.pickingCompare = true; render(); }
+    });
+    byId('btn-zjh-cmp-cancel')?.addEventListener('click', () => { ZJHGame.pickingCompare = false; render(); });
+    document.querySelectorAll('[data-zjh-cmp]').forEach(el => {
+      el.addEventListener('click', () => ZJHGame.compare(0, Number(el.dataset.zjhCmp)));
+    });
+    byId('btn-zjh-next')?.addEventListener('click', () => ZJHGame.startRound());
+    byId('btn-zjh-refill')?.addEventListener('click', () => ZJHGame.refillHuman());
+
+    // Texas Hold'em bindings
+    byId('btn-hd-call')?.addEventListener('click', () => HoldemGame.actCheckOrCall(0));
+    byId('btn-hd-raise20')?.addEventListener('click', () => HoldemGame.actRaise(0, 20));
+    byId('btn-hd-raisehalf')?.addEventListener('click', () => HoldemGame.actRaise(0, Math.max(20, Math.round(HoldemGame.pot / 20) * 10)));
+    byId('btn-hd-allin')?.addEventListener('click', () => HoldemGame.actRaise(0, HoldemGame.seats[0].chips));
+    byId('btn-hd-fold')?.addEventListener('click', () => HoldemGame.actFold(0));
+    byId('btn-hd-next')?.addEventListener('click', () => HoldemGame.startRound());
+    byId('btn-hd-refill')?.addEventListener('click', () => HoldemGame.refillHuman());
 
     // Right-click anywhere on battle shell clears selected cards (classic card-player muscle memory)
     const battleShell = document.querySelector('.battle-shell');

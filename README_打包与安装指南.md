@@ -1,6 +1,6 @@
-# 《琛宝不会斗地主》v7.8 — iOS & Android 双端安装与打包指南
+# 《琛宝不会斗地主》v8.0 — iOS & Android 双端安装与打包指南
 
-本压缩包已经内置最新 **v7.8** 完整游戏（含 59 段自然普通话 MP3 语音、移动端横屏全屏自适应、筹码堆特效、长按技能速览与好友 P2P 联机），并配好了专属翡翠金色 App 图标与双端工程。
+本压缩包已经内置最新 **v8.0** 完整游戏（含 59 段自然普通话 MP3 语音、移动端横屏全屏自适应、筹码堆特效、长按技能速览与好友 P2P 联机），并配好了专属翡翠金色 App 图标与双端工程。
 
 ---
 
@@ -45,7 +45,7 @@ npx cap sync
 
 ## 目录说明
 
-- `www/index.html`：v7.8 完整游戏（含 PWA / WebView 全屏与离线适配，59 段 MP3 语音完整保留）
+- `www/index.html`：v8.0 完整游戏（含 PWA / WebView 全屏与离线适配，59 段 MP3 语音完整保留）
 - `www/manifest.json` / `www/sw.js`：PWA 横屏全屏清单与离线缓存
 - `www/icons/` & `assets/`：翡翠金色专属 App 图标（180 / 192 / 512 / 1024 px）
 - `capacitor.config.json` & `package.json`：Capacitor 6 双端工程配置
