@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chenbao-ddz-v8.0';
+const CACHE_NAME = 'chenbao-ddz-v8.4';
 const ASSETS = [
   './',
   './index.html',
@@ -6,7 +6,14 @@ const ASSETS = [
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './assets/bgm.mp3'
+  './assets/bgm.mp3',
+  './assets/lobby/bg.jpg',
+  './assets/lobby/girl.png',
+  './assets/lobby/landlord.png',
+  './assets/lobby/avatar.jpg',
+  './assets/table/courtyard-bg.jpg',
+  './assets/table/opp-1.jpg',
+  './assets/table/opp-2.jpg'
 ];
 
 self.addEventListener('install', (event) => {
