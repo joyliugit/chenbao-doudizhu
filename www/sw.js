@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chenbao-ddz-v8.8';
+const CACHE_NAME = 'chenbao-ddz-v8.9';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './assets/bgm.mp3',
+  './assets/peerjs.min.js',
   './assets/lobby/bg.jpg',
   './assets/lobby/girl.png',
   './assets/lobby/landlord.png',
@@ -32,6 +33,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  if (!event.request.url.startsWith(self.location.origin)) return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;

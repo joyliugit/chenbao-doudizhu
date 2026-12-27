@@ -41,6 +41,9 @@ jobs:
               s = f.read()
           if 'android:screenOrientation' not in s:
               s = s.replace('<activity', '<activity android:screenOrientation="sensorLandscape"', 1)
+          for perm in ('android.permission.INTERNET', 'android.permission.ACCESS_NETWORK_STATE'):
+              if perm not in s:
+                  s = s.replace('<application', f'    <uses-permission android:name="{perm}" />\n    <application', 1)
           with open(p, 'w', encoding='utf-8') as f:
               f.write(s)
 

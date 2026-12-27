@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>琛宝不会斗地主 v8.8</title>
+<title>琛宝不会斗地主 v8.9</title>
 <meta name="theme-color" content="#2c1b0e" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -5372,7 +5372,7 @@
   }
 
 
-  /* ==================== v8.8 TRUE EDGE-TO-EDGE FULLSCREEN (ZERO WHITE BORDERS) ==================== */
+  /* ==================== v8.9 TRUE EDGE-TO-EDGE FULLSCREEN (ZERO WHITE BORDERS) ==================== */
   :root {
     --app-vh: 100dvh;
     --sai-top: env(safe-area-inset-top, 0px);
@@ -5480,7 +5480,7 @@
         <div class="splash-seal">琛</div>
       </div>
       <h1 class="splash-title">琛宝不会斗地主</h1>
-      <div class="splash-sub">欢乐明绿牌桌 · 多模式典藏 · v8.8</div>
+      <div class="splash-sub">欢乐明绿牌桌 · 多模式典藏 · v8.9</div>
       <div class="splash-bar-track"><div class="splash-bar-fill"></div></div>
     </div>
     <div class="splash-skip">轻触任意处跳过</div>
@@ -5499,7 +5499,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v8.8';
+  const APP_VERSION = 'v8.9';
   const STORAGE_KEY = 'dianfeng_paiju_save_v1';
 
   // ==================== AUDIO ENGINE (Web Audio API) ====================
@@ -8342,8 +8342,9 @@
       if (typeof window.Peer !== 'undefined') return Promise.resolve(window.Peer);
       if (this._peerJsPromise) return this._peerJsPromise;
       const urls = [
-        'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
-        'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'
+        './assets/peerjs.min.js',
+        'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',
+        'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'
       ];
       this._peerJsPromise = new Promise((resolve, reject) => {
         let idx = 0;
@@ -8351,13 +8352,13 @@
           if (typeof window.Peer !== 'undefined') { resolve(window.Peer); return; }
           if (idx >= urls.length) {
             this._peerJsPromise = null;
-            reject(new Error('无法加载 P2P 联机组件，已保留本机双标签直连'));
+            reject(new Error('无法加载 P2P 联机组件，请检查网络或重启 App'));
             return;
           }
           const s = document.createElement('script');
           s.src = urls[idx++];
           s.async = true;
-          const timer = setTimeout(() => { s.onerror = s.onload = null; tryNext(); }, 6000);
+          const timer = setTimeout(() => { s.onerror = s.onload = null; tryNext(); }, 5000);
           s.onload = () => {
             clearTimeout(timer);
             if (typeof window.Peer !== 'undefined') resolve(window.Peer);
@@ -8397,22 +8398,74 @@
       }
       this.sendLocal({ type: 'hello', role: State.dualTabRole, mode: State.mode, ts: Date.now() });
 
-      // 2) Cross-device WebRTC P2P via PeerJS (Star topology: Host supports 1 guest in duel48, up to 2 guests in classic3)
+      // 2) Cross-device WebRTC P2P via PeerJS (v8.9: explicit secure WSS for iOS capacitor:// + China STUN + TURN relay + retry)
       const peerRoomId = 'cbddz-v5-room-' + this.room;
       const iceServers = [
-        { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun.qq.com:3478' },
+        { urls: 'stun:stun.miwifi.com:3478' },
+        { urls: 'stun:stun.chat.bilibili.com:3478' },
         { urls: 'stun:stun.cloudflare.com:3478' },
-        { urls: 'stun:stun.miwifi.com:3478' }
+        { urls: 'stun:stun.l.google.com:19302' },
+        {
+          urls: 'turn:openrelay.metered.ca:80',
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        },
+        {
+          urls: 'turn:openrelay.metered.ca:443',
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        },
+        {
+          urls: 'turn:openrelay.metered.ca:443?transport=tcp',
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        }
       ];
+      const peerOpts = {
+        host: '0.peerjs.com',
+        port: 443,
+        path: '/',
+        secure: true,
+        pingInterval: 5000,
+        config: { iceServers, iceCandidatePoolSize: 4 },
+        debug: 0
+      };
+      this._guestRetryCount = 0;
       render();
       this.loadPeerJS().then((PeerCtor) => {
         if (seq !== this._connectSeq) return;
         const isHost = State.dualTabRole === 'host';
-        const peer = isHost
-          ? new PeerCtor(peerRoomId, { config: { iceServers }, debug: 0 })
-          : new PeerCtor({ config: { iceServers }, debug: 0 });
+        const peer = isHost ? new PeerCtor(peerRoomId, peerOpts) : new PeerCtor(peerOpts);
         this.peer = peer;
+
+        peer.on('disconnected', () => {
+          if (seq !== this._connectSeq) return;
+          try { if (this.peer && !this.peer.destroyed) this.peer.reconnect(); } catch (e) {}
+        });
+
+        const dialHost = () => {
+          if (seq !== this._connectSeq || !this.peer || this.peer.destroyed) return;
+          if (this._connTimer) { clearTimeout(this._connTimer); this._connTimer = null; }
+          this.status = 'connecting';
+          const conn = peer.connect(peerRoomId, { reliable: true, serialization: 'json' });
+          this._bindGuestConn(conn, seq);
+          this._connTimer = setTimeout(() => {
+            if (seq !== this._connectSeq || State.dualTabPeerConnected) return;
+            if (this._guestRetryCount < 2) {
+              this._guestRetryCount++;
+              try { conn.close(); } catch (e) {}
+              showToast(`🔄 正在重试连接房号 ${this.room}（第 ${this._guestRetryCount} 次）...`);
+              dialHost();
+            } else {
+              this.status = 'error';
+              this.errorMsg = `连接房号 ${this.room} 超时，请确认房主在线且房号正确`;
+              showToast('⚠️ ' + this.errorMsg);
+              render();
+            }
+          }, 10000);
+          render();
+        };
 
         peer.on('open', () => {
           if (seq !== this._connectSeq) return;
@@ -8423,10 +8476,7 @@
             }
             render();
           } else {
-            this.status = 'connecting';
-            const conn = peer.connect(peerRoomId, { reliable: true, serialization: 'json' });
-            this._bindGuestConn(conn, seq);
-            render();
+            dialHost();
           }
         });
 
@@ -8482,6 +8532,7 @@
       this.conns.set(seatIdx, conn);
       conn.on('open', () => {
         if (seq !== this._connectSeq) return;
+        if (this._connTimer) { clearTimeout(this._connTimer); this._connTimer = null; }
         this.status = 'connected';
         this.transport = 'p2p';
         this.errorMsg = '';
@@ -8608,6 +8659,7 @@
     },
     disconnect(silent = false) {
       this._connectSeq++;
+      if (this._connTimer) { clearTimeout(this._connTimer); this._connTimer = null; }
       this._stopHeartbeat();
       if (this.conn) {
         try { this.conn.close(); } catch (e) {}
@@ -14435,36 +14487,18 @@
       if (State.activePuzzleId) startPuzzle(State.activePuzzleId);
     });
 
-    const handleStepBack = (target) => {
-      AudioFX.click();
-      // If a modal or settings popover is open (and not explicitly requesting lobby), close the topmost layer first
-      if (target !== 'lobby') {
-        if (State.showSettingsMenu) { State.showSettingsMenu = false; render(); return; }
-        if (State.showRules) { State.showRules = false; render(); return; }
-        if (State.showShortcuts) { State.showShortcuts = false; render(); return; }
-        if (State.showMatchIntel) { State.showMatchIntel = false; render(); return; }
-        if (State.showPuzzlePicker) { State.showPuzzlePicker = false; render(); return; }
-        if (State.showStats) { State.showStats = false; render(); return; }
-        if (State.showLobbySettings) { State.showLobbySettings = false; render(); return; }
-        if (State.showFriendRoomModal) { State.showFriendRoomModal = false; render(); return; }
-        if (State.showLobbyRank) { State.showLobbyRank = false; render(); return; }
-        if (State.showLobbyWelfare) { State.showLobbyWelfare = false; render(); return; }
-      }
-      if (State.screen !== 'lobby') {
-        clearAITimer();
-        if (typeof ZJHGame !== 'undefined' && ZJHGame.clearTimer) ZJHGame.clearTimer();
-        if (typeof HoldemGame !== 'undefined' && HoldemGame.clearTimer) HoldemGame.clearTimer();
-        if (State.subMode === 'dualtab' && typeof DualTabNet !== 'undefined' && DualTabNet.disconnect) DualTabNet.disconnect();
-        AudioFX._stopVoice && AudioFX._stopVoice();
-        State.screen = 'lobby';
-        State.showSettingsMenu = false;
-        State.showMatchIntel = false;
-        render();
-      }
+    const handleStepBack = (target = 'auto') => {
+      return typeof window.__handleAppBack === 'function' ? window.__handleAppBack(target) : false;
     };
-    byId('btn-step-back')?.addEventListener('click', () => handleStepBack('auto'));
+    byId('btn-step-back')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      handleStepBack('auto');
+    });
     document.querySelectorAll('[data-step-back]').forEach((el) => {
-      el.addEventListener('click', () => handleStepBack(el.dataset.stepBack || 'auto'));
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleStepBack(el.dataset.stepBack || 'auto');
+      });
     });
     byId('btn-nav-lobby')?.addEventListener('click', () => {
       clearAITimer();
@@ -15135,6 +15169,45 @@
     }
   });
 
+  // v8.9 Unified Global Back Dispatcher (Hardware Back + UI ← 返回 + Escape + Popstate)
+  window.__handleAppBack = function handleAppBack(target = 'auto') {
+    try { AudioFX.click(); } catch (_) {}
+    if (target !== 'lobby') {
+      if (State.showSettingsMenu) { State.showSettingsMenu = false; render(); return true; }
+      if (State.showRules) { State.showRules = false; render(); return true; }
+      if (State.showShortcuts) { State.showShortcuts = false; render(); return true; }
+      if (State.showMatchIntel) { State.showMatchIntel = false; render(); return true; }
+      if (State.showPuzzlePicker) { State.showPuzzlePicker = false; render(); return true; }
+      if (State.showAchievements) { State.showAchievements = false; render(); return true; }
+      if (State.showLobbySettings) { State.showLobbySettings = false; render(); return true; }
+      if (State.showFriendRoomModal) { State.showFriendRoomModal = false; render(); return true; }
+      if (State.showLobbyRank) { State.showLobbyRank = false; render(); return true; }
+      if (State.showLobbyWelfare) { State.showLobbyWelfare = false; render(); return true; }
+    }
+    if (State.screen !== 'lobby') {
+      clearAITimer();
+      if (typeof ZJHGame !== 'undefined' && typeof ZJHGame.stopTimers === 'function') ZJHGame.stopTimers();
+      if (typeof HoldemGame !== 'undefined' && typeof HoldemGame.stopTimers === 'function') HoldemGame.stopTimers();
+      if (State.subMode === 'dualtab' && typeof DualTabNet !== 'undefined' && typeof DualTabNet.disconnect === 'function') {
+        DualTabNet.disconnect(true);
+        State.subMode = 'ai';
+      }
+      if (AudioFX && typeof AudioFX._stopVoice === 'function') AudioFX._stopVoice();
+      State.screen = 'lobby';
+      State.phase = 'lobby';
+      State.selectedIds.clear();
+      State.showSettingsMenu = false;
+      State.showMatchIntel = false;
+      State.showRules = false;
+      State.showShortcuts = false;
+      render();
+      showToast('🏠 已返回大厅');
+      return true;
+    }
+    return false;
+  };
+  window.__showAppToast = (msg) => { try { showToast(msg); } catch (_) {} };
+
   // Keyboard shortcuts
   window.addEventListener('keydown', (e) => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
@@ -15150,6 +15223,7 @@
       if (State.showShortcuts) { State.showShortcuts = false; render(); return; }
       if (State.showRules) { State.showRules = false; render(); return; }
       if (State.selectedIds.size > 0) { State.selectedIds.clear(); render(); return; }
+      if (typeof window.__handleAppBack === 'function' && window.__handleAppBack('auto')) return;
     }
     if (State.screen !== 'battle' || State.phase !== 'playing') return;
     if (e.key === 'Enter' || e.key === ' ') {
@@ -15364,25 +15438,40 @@
     }
   } catch (_) {}
 
-  // Android hardware back button handling: close modals/drawer first instead of exiting mid-match
+  // v8.9 Android hardware/gesture back button + WebView history back handling
   try {
-    if (plugins.App && typeof plugins.App.addListener === 'function') {
-      plugins.App.addListener('backButton', () => {
-        const openModal = document.querySelector('.modal-backdrop.show, .modal-backdrop.open, .drawer.open, #menu-drawer.open');
-        if (openModal) {
-          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-          return;
-        }
-        const closeBtn = document.querySelector('.modal-close:not([hidden])');
-        if (closeBtn && closeBtn.offsetParent !== null) {
-          closeBtn.click();
-          return;
-        }
-        if (typeof plugins.App.minimizeApp === 'function') {
+    let lastBackPressAt = 0;
+    const handleSystemBack = () => {
+      if (typeof window.__handleAppBack === 'function' && window.__handleAppBack('auto')) {
+        return;
+      }
+      const now = Date.now();
+      if (now - lastBackPressAt < 2000) {
+        if (plugins.App && typeof plugins.App.exitApp === 'function') {
+          plugins.App.exitApp().catch(() => {
+            if (typeof plugins.App.minimizeApp === 'function') plugins.App.minimizeApp().catch(() => {});
+          });
+        } else if (plugins.App && typeof plugins.App.minimizeApp === 'function') {
           plugins.App.minimizeApp().catch(() => {});
         }
-      });
+      } else {
+        lastBackPressAt = now;
+        if (typeof window.__showAppToast === 'function') {
+          window.__showAppToast('再按一次返回键退出游戏');
+        }
+      }
+    };
+    if (plugins.App && typeof plugins.App.addListener === 'function') {
+      plugins.App.addListener('backButton', handleSystemBack);
     }
+    // Also guard browser/WebView back swipe via history sentinel
+    try {
+      window.history.pushState({ cbGuard: 1 }, '');
+      window.addEventListener('popstate', () => {
+        window.history.pushState({ cbGuard: 1 }, '');
+        handleSystemBack();
+      });
+    } catch (_) {}
   } catch (_) {}
 
   // Tactile feedback on key gameplay actions & WakeLock on first gesture
